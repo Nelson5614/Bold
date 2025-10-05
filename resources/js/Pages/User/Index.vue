@@ -81,7 +81,7 @@ onMounted(() => {
                     <div class="text-center lg:text-left">
                        
                         <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 leading-tight">
-                            Transform Your
+                            Transform Yourrrrr
                             <span class="text-amber-600">Living Space</span>
                             with Style
                         </h1>
