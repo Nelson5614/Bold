@@ -1,7 +1,10 @@
 <template>
   <AdminLayout>
-    <h1 class="ml-20 text-2xl font-semibold">Products</h1>
-    <ProductList :products="products" :brands="brands" :categories="categories" :collections="collections" />
+    <div class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Products</h1>
+      <p class="mt-1 text-sm text-gray-500">Manage the Bold Couture catalogue, prices and stock.</p>
+    </div>
+    <ProductList :products="products" :brands="brands" :collections="collections" />
   </AdminLayout>
 </template>
 
@@ -13,7 +16,6 @@ import ProductList from "@/Pages/Components/ProductList.vue";
 defineProps({
     products: Array,
     brands: Array,
-    categories: Array,
     collections: Array,
 });
 </script>

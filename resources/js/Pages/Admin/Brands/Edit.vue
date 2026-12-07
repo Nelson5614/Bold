@@ -1,29 +1,29 @@
 <template>
   <AdminLayout>
-    <div class="p-4 sm:p-6">
+    <div class="">
       <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6">
         <div class="mb-4 sm:mb-0">
-          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Edit Brand</h1>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">Edit Brand</h1>
           <p class="text-sm sm:text-base text-gray-600">Update brand information</p>
         </div>
         <Link
           :href="route('admin.brands.index')"
-          class="inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 w-full sm:w-auto justify-center"
+          class="inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full sm:w-auto justify-center"
         >
           Back to Brands
         </Link>
       </div>
 
       <!-- Flash Messages -->
-      <div v-if="$page.props.flash.success" class="mb-3 sm:mb-4 bg-green-100 border border-green-400 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
+      <div v-if="$page.props.flash.success" class="mb-3 sm:mb-4 bg-green-100 border border-green-200 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
         <span class="block">{{ $page.props.flash.success }}</span>
       </div>
-      <div v-if="$page.props.flash.error" class="mb-3 sm:mb-4 bg-red-100 border border-red-400 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
+      <div v-if="$page.props.flash.error" class="mb-3 sm:mb-4 bg-red-100 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
         <span class="block">{{ $page.props.flash.error }}</span>
       </div>
 
       <!-- Form Card -->
-      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div class="bg-white overflow-hidden rounded-2xl ring-1 ring-gray-900/5">
         <form @submit.prevent="submit" class="p-4 sm:p-6">
           <div class="grid grid-cols-1 gap-4 sm:gap-6">
             <!-- Brand Name -->
@@ -35,7 +35,7 @@
                 type="text"
                 id="name"
                 v-model="form.name"
-                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
+                class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 text-sm"
                 :class="{ 'border-red-500': form.errors.name }"
                 placeholder="Enter brand name"
               />
@@ -52,7 +52,7 @@
                 id="slug"
                 :value="generateSlug(form.name)"
                 readonly
-                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 bg-gray-50 text-sm"
+                class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 bg-gray-50 text-sm"
                 placeholder="Auto-generated from name"
               />
               <p class="mt-1 text-xs sm:text-sm text-gray-500">This will be automatically generated from the brand name.</p>
@@ -67,7 +67,7 @@
                 id="description"
                 v-model="form.description"
                 rows="3 sm:4"
-                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
+                class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 text-sm"
                 :class="{ 'border-red-500': form.errors.description }"
                 placeholder="Enter brand description (optional)"
               ></textarea>
@@ -80,14 +80,14 @@
           <div class="mt-4 sm:mt-6 flex flex-col sm:flex-row sm:justify-end sm:space-x-3 space-y-3 sm:space-y-0">
             <Link
               :href="route('admin.brands.index')"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 w-full sm:w-auto justify-center"
+              class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full sm:w-auto justify-center"
             >
               Cancel
             </Link>
             <button
               type="submit"
               :disabled="form.processing"
-              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 w-full sm:w-auto justify-center"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-white bg-gray-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 disabled:opacity-50 w-full sm:w-auto justify-center"
             >
               <svg v-if="form.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

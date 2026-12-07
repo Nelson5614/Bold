@@ -2,107 +2,110 @@
 
 namespace App\Helpers;
 
-use App\Models\Product;
 use App\Models\CartItem;
-use Illuminate\Support\Arr;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 
+/**
+ * The shopper's bag. Signed-in shoppers' lines live in cart_items; guests' lines live in a cookie.
+ * A line is a product plus, for products with colours/sizes, the chosen variation.
+ */
 class Cart
 {
     public static function getCount(): int
     {
         if ($user = Auth::user()) {
-            return CartItem::whereUserId($user->id)->sum('quantity');
-        } else {
-            return array_reduce(self::getCookieCartItems(), fn ($carry) => $carry + 1, 0);
+            return (int) CartItem::whereUserId($user->id)->sum('quantity');
         }
+
+        return (int) collect(self::getCookieCartItems())->sum('quantity');
     }
 
-    public static function getCartItems()
-    {
-        if ($user = Auth::user()) {
-            return CartItem::whereUserId($user->id)->with('product')->get()->map(fn (CartItem $item) => [
-                'id' => $item->id,
-                'user_id' => $item->user_id,
-                'product_id' => $item->product_id,
-                'quantity' => $item->quantity,
-                'price' => $item->product->price
-            ]);
-        } else {
-            return self::getCookieCartItems();
-        }
-    }
-
-    public static function getCookieCartItems()
-    {
-        return json_decode(request()->cookie('cart_items', '[]'), true);
-    }
-
-    public static function setCookieCartItems(array $cartItems)
-    {
-        Cookie::queue('cart_items', json_encode($cartItems), 60*24*30);
-    }
-
-    public static function saveCookieCartItems()
+    /**
+     * Every bag line, resolved against current products and variations (lines whose
+     * product or variation no longer exists are dropped).
+     */
+    public static function lines(): Collection
     {
         $user = Auth::user();
-        $userCartItems = CartItem::where(['user_id' => $user->id])->get()->keyBy('product_id');
-        $savedCartItems = [];
-        foreach (self::getCookieCartItems() as $cartItem) {
-            if (isset($userCartItems[$cartItem['product_id']])) {
-                $userCartItems[$cartItem['product_id']]->update(['quantity' => $cartItem['quantity']]);
-                continue;
+        $raw = $user
+            ? CartItem::whereUserId($user->id)->orderBy('id')->get()->map(fn (CartItem $item) => [
+                'id' => $item->id,
+                'product_id' => $item->product_id,
+                'variant_id' => $item->product_variant_id,
+                'quantity' => $item->quantity,
+            ])
+            : collect(self::getCookieCartItems())->map(fn (array $item) => [
+                'id' => null,
+                'product_id' => $item['product_id'],
+                'variant_id' => $item['variant_id'] ?? null,
+                'quantity' => $item['quantity'],
+            ]);
+
+        $products = Product::with('product_images')->whereIn('id', $raw->pluck('product_id'))->get()->keyBy('id');
+        $variants = ProductVariant::with('colour')->whereIn('id', $raw->pluck('variant_id')->filter())->get()->keyBy('id');
+
+        return $raw->map(function (array $line) use ($products, $variants, $user) {
+            $product = $products->get($line['product_id']);
+            $variant = $line['variant_id'] ? $variants->get($line['variant_id']) : null;
+            if (! $product || ($line['variant_id'] && ! $variant)) {
+                return null;
             }
-            $savedCartItems[] = [
-                'user_id' => $user->id,
-                'product_id' => $cartItem['product_id'],
-                'quantity' => $cartItem['quantity'],
+
+            return [
+                'key' => $product->id . '-' . ($variant?->id ?? 0),
+                'id' => $line['id'],
+                'user_id' => $user?->id,
+                'product_id' => $product->id,
+                'variant_id' => $variant?->id,
+                'label' => $variant?->label(),
+                'image' => $variant?->colour?->image ?? $product->product_images->first()?->image,
+                'stock' => $variant ? $variant->quantity : $product->quantity,
+                'quantity' => (int) $line['quantity'],
+                'price' => $product->price,
+                'product' => $product,
             ];
-        }
-        if (!empty($savedCartItems)) {
-            CartItem::insert($savedCartItems);
-        }
+        })->filter()->values();
     }
 
-    public static function moveCartItemsIntoDb()
+    public static function total(?Collection $lines = null): float
     {
-        $request = request();
-        $cartItems = self::getCookieCartItems();
-        $newCartItems = [];
-        foreach ($cartItems as $cartItem) {
-            // Check if the record already exists in the database
-            $existingCartItem = CartItem::where([
-                'user_id' => $request->user()->id,
-                'product_id' => $cartItem['product_id'],
-            ])->first();
-
-            if (!$existingCartItem) {
-                // Only insert if it doesn't already exist
-                $newCartItems[] = [
-                    'user_id' => $request->user()->id,
-                    'product_id' => $cartItem['product_id'],
-                    'quantity' => $cartItem['quantity'],
-                ];
-            }
-        }
-
-
-        if (!empty($newCartItems)) {
-            // Insert the new cart items into the database
-            CartItem::insert($newCartItems);
-        }
+        return (float) ($lines ?? self::lines())->sum(fn (array $line) => $line['price'] * $line['quantity']);
     }
 
-
-    public static function getProductsAndCartItems()
+    public static function getCookieCartItems(): array
     {
-        $cartItems = self::getCartItems();
+        return json_decode(request()->cookie('cart_items', '[]'), true) ?: [];
+    }
 
-        $ids = Arr::pluck($cartItems, 'product_id');
-        $products = Product::whereIn('id', $ids)->with('product_images')->get();
-        $cartItems = Arr::keyBy($cartItems, 'product_id');
-        return [$products, $cartItems];
+    public static function setCookieCartItems(array $cartItems): void
+    {
+        Cookie::queue('cart_items', json_encode(array_values($cartItems)), 60 * 24 * 30);
+    }
+
+    public static function clearCookieCartItems(): void
+    {
+        Cookie::queue(Cookie::forget('cart_items'));
+    }
+
+    /**
+     * Copy a guest's cookie bag into their account after signing in (same product + variation merges).
+     */
+    public static function moveCartItemsIntoDb(): void
+    {
+        $user = Auth::user();
+        foreach (self::getCookieCartItems() as $item) {
+            $line = CartItem::firstOrNew([
+                'user_id' => $user->id,
+                'product_id' => $item['product_id'],
+                'product_variant_id' => $item['variant_id'] ?? null,
+            ]);
+            $line->quantity = ($line->exists ? $line->quantity : 0) + $item['quantity'];
+            $line->save();
+        }
+        self::clearCookieCartItems();
     }
 }

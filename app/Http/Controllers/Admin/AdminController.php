@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Brand;
-use App\Models\Category;
 use App\Models\User;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -19,7 +18,6 @@ class AdminController extends Controller
         // Basic statistics
         $totalProducts = Product::count();
         $totalBrands = Brand::count();
-        $totalCategories = Category::count();
         $totalUsers = User::where('is_admin', false)->count();
         $totalOrders = Order::count();
         
@@ -31,7 +29,7 @@ class AdminController extends Controller
             ->get();
             
         // Low stock products (less than 10 items)
-        $lowStockProducts = Product::with('brand', 'category')
+        $lowStockProducts = Product::with('brand', 'collection')
             ->where('quantity', '<', 10)
             ->orderBy('quantity', 'asc')
             ->take(5)
@@ -64,7 +62,7 @@ class AdminController extends Controller
             ->get();
             
         // Best sellers data (for best sellers section)
-        $bestSellingProducts = OrderItem::with('product.brand', 'product.category')
+        $bestSellingProducts = OrderItem::with('product.brand', 'product.collection')
             ->select('product_id', \DB::raw('SUM(quantity) as total_sold'), \DB::raw('SUM(unit_price * quantity) as total_revenue'))
             ->groupBy('product_id')
             ->having('total_sold', '>', 0)
@@ -78,7 +76,7 @@ class AdminController extends Controller
                     'price' => $item->product->price,
                     'quantity' => $item->product->quantity,
                     'brand' => $item->product->brand,
-                    'category' => $item->product->category,
+                    'collection' => $item->product->collection,
                     'total_sold' => $item->total_sold,
                     'total_revenue' => $item->total_revenue,
                 ];
@@ -101,7 +99,6 @@ class AdminController extends Controller
             'statistics' => [
                 'totalProducts' => $totalProducts,
                 'totalBrands' => $totalBrands,
-                'totalCategories' => $totalCategories,
                 'totalUsers' => $totalUsers,
                 'totalOrders' => $totalOrders,
                 'newUsersThisMonth' => $newUsersThisMonth,

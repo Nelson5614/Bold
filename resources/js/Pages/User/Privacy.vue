@@ -7,17 +7,17 @@ import UserLayout from "./Layouts/UserLayout.vue";
         <div class="max-w-4xl mx-auto">
             <!-- Header -->
             <div class="text-center mb-12">
-                <h1 class="text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
+                <h1 class="font-display font-extrabold uppercase tracking-tighter leading-[0.95] text-[clamp(2.2rem,5vw,4rem)] text-gray-900 mb-4">Privacy Policy</h1>
                 <p class="text-lg text-gray-600">Your privacy is important to us</p>
             </div>
 
             <!-- Content -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 space-y-8">
+            <div class="bg-white p-8 space-y-8 rounded-[28px] ring-1 ring-black/5">
                 <!-- Introduction -->
                 <section>
                     <h2 class="text-2xl font-semibold text-gray-900 mb-4">Introduction</h2>
                     <p class="text-gray-600 leading-relaxed">
-                        At TlaliFurn, we are committed to protecting your privacy. This Privacy Policy outlines how we collect, use, disclose, and safeguard your personal information when you visit our website or make a purchase from us.
+                        At Bold Couture, we are committed to protecting your privacy. This Privacy Policy outlines how we collect, use, disclose, and safeguard your personal information when you visit our website or make a purchase from us.
                     </p>
                 </section>
 
@@ -50,19 +50,19 @@ import UserLayout from "./Layouts/UserLayout.vue";
                 <section>
                     <h2 class="text-2xl font-semibold text-gray-900 mb-4">How We Use Your Information</h2>
                     <div class="grid md:grid-cols-2 gap-6">
-                        <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="bg-gray-50 rounded-2xl p-4">
                             <h3 class="font-medium text-gray-900 mb-2">Order Processing</h3>
                             <p class="text-gray-600 text-sm">To process and fulfill your orders, including shipping and delivery.</p>
                         </div>
-                        <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="bg-gray-50 rounded-2xl p-4">
                             <h3 class="font-medium text-gray-900 mb-2">Customer Service</h3>
                             <p class="text-gray-600 text-sm">To provide customer support and respond to your inquiries.</p>
                         </div>
-                        <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="bg-gray-50 rounded-2xl p-4">
                             <h3 class="font-medium text-gray-900 mb-2">Marketing</h3>
                             <p class="text-gray-600 text-sm">To send you promotional offers and updates (with your consent).</p>
                         </div>
-                        <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="bg-gray-50 rounded-2xl p-4">
                             <h3 class="font-medium text-gray-900 mb-2">Website Improvement</h3>
                             <p class="text-gray-600 text-sm">To analyze and improve our website and services.</p>
                         </div>
@@ -104,10 +104,10 @@ import UserLayout from "./Layouts/UserLayout.vue";
                     <p class="text-gray-600 leading-relaxed">
                         If you have any questions about this Privacy Policy or how we handle your personal information, please contact us at:
                     </p>
-                    <div class="mt-4 bg-amber-50 rounded-lg p-4">
-                        <p class="text-amber-900">
-                            <strong>Email:</strong> privacy@tlalifurn.com<br>
-                            <strong>Phone:</strong> +266 5888 5888<br>
+                    <div class="mt-4 bg-brand-50 rounded-2xl p-4">
+                        <p class="text-brand-900">
+                            <strong>Email:</strong> info@boldcouture.co.ls<br>
+                            <strong>Phone:</strong> +266 59818064<br>
                             <strong>Address:</strong> Maseru, Lesotho
                         </p>
                     </div>

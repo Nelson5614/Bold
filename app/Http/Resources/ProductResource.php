@@ -16,6 +16,7 @@ class ProductResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'public_id' => $this->public_id,
             'title' => $this->title,
             'slug' => $this->slug,
             'description' => $this->description,
@@ -27,8 +28,7 @@ class ProductResource extends JsonResource
             'product_images' => $this->whenLoaded('product_images', function () {
                 return ProductImageResource::collection($this->product_images);
             }),
-            'category_id' => $this->category_id,
-            'category' => new CategoryResource($this->whenLoaded('category')),
+            'collection_id' => $this->collection_id,
             'brand_id' => $this->brand_id,
             'brand' => new BrandResource($this->whenLoaded('brand')),
 

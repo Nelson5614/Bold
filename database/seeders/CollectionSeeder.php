@@ -12,41 +12,16 @@ class CollectionSeeder extends Seeder
      */
     public function run(): void
     {
+        // Bold Couture's collections. Photos are uploaded from the admin (Collections > Edit).
         $collections = [
-            [
-                'name' => 'Summer Collection',
-                'slug' => 'summer-collection',
-                'description' => 'Fresh and trendy items for the summer season',
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Winter Collection',
-                'slug' => 'winter-collection',
-                'description' => 'Warm and cozy items for the winter season',
-                'is_active' => true,
-            ],
-            [
-                'name' => 'New Arrivals',
-                'slug' => 'new-arrivals',
-                'description' => 'Latest products just added to our store',
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Best Sellers',
-                'slug' => 'best-sellers',
-                'description' => 'Our most popular products chosen by customers',
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Limited Edition',
-                'slug' => 'limited-edition',
-                'description' => 'Exclusive limited edition products',
-                'is_active' => true,
-            ],
+            ['name' => 'Satin Range', 'slug' => 'satin-range'],
+            ['name' => 'Souvenirs', 'slug' => 'souvenirs'],
+            ['name' => 'Shop Crochet', 'slug' => 'shop-crochet'],
+            ['name' => 'Yarn & Accessories', 'slug' => 'yarn-accessories'],
         ];
 
         foreach ($collections as $collection) {
-            Collection::create($collection);
+            Collection::create($collection + ['description' => null, 'is_active' => true]);
         }
     }
 }

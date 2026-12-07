@@ -5,3 +5,26 @@
 [x-cloak] {
     display: none;
 }
+
+/* Element Plus (admin product dialog/uploader) in Bold Couture black.
+   html:root outranks Element Plus's own :root, which loads after this file. */
+html:root {
+    --el-color-primary: #111827;
+    --el-color-primary-light-3: #4b5563;
+    --el-color-primary-light-5: #6b7280;
+    --el-color-primary-light-7: #d1d5db;
+    --el-color-primary-light-8: #e5e7eb;
+    --el-color-primary-light-9: #f3f4f6;
+    --el-color-primary-dark-2: #000000;
+    --el-border-radius-base: 10px;
+}
+
+.el-dialog {
+    border-radius: 1rem;
+}
+
+/* Product gallery: soft fade when the main image changes */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

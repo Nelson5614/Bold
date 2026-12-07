@@ -1,29 +1,29 @@
 <template>
   <AdminLayout>
-    <div class="p-4 sm:p-6">
+    <div class="">
       <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6">
         <div class="mb-4 sm:mb-0">
-          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Create New Product</h1>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">Create New Product</h1>
           <p class="text-sm sm:text-base text-gray-600">Add a new product to your store</p>
         </div>
         <Link
           :href="route('admin.products.index')"
-          class="inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 w-full sm:w-auto justify-center"
+          class="inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full sm:w-auto justify-center"
         >
           Back to Products
         </Link>
       </div>
 
       <!-- Flash Messages -->
-      <div v-if="$page.props.flash.success" class="mb-3 sm:mb-4 bg-green-100 border border-green-400 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
+      <div v-if="$page.props.flash.success" class="mb-3 sm:mb-4 bg-green-100 border border-green-200 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
         <span class="block">{{ $page.props.flash.success }}</span>
       </div>
-      <div v-if="$page.props.flash.error" class="mb-3 sm:mb-4 bg-red-100 border border-red-400 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
+      <div v-if="$page.props.flash.error" class="mb-3 sm:mb-4 bg-red-100 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
         <span class="block">{{ $page.props.flash.error }}</span>
       </div>
 
       <!-- Form Card -->
-      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div class="bg-white overflow-hidden rounded-2xl ring-1 ring-gray-900/5">
         <form @submit.prevent="submit" class="p-4 sm:p-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             <!-- Left Column -->
@@ -37,7 +37,7 @@
                   type="text"
                   id="name"
                   v-model="form.name"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 sm:text-sm"
                   :class="{ 'border-red-500': form.errors.name }"
                   placeholder="Enter product name"
                 />
@@ -54,7 +54,7 @@
                   id="slug"
                   :value="generateSlug(form.name)"
                   readonly
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 bg-gray-50 sm:text-sm"
+                  class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 bg-gray-50 sm:text-sm"
                   placeholder="Auto-generated from name"
                 />
                 <p class="mt-1 text-sm text-gray-500">This will be automatically generated from the product name.</p>
@@ -68,7 +68,7 @@
                 <select
                   id="brand_id"
                   v-model="form.brand_id"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 sm:text-sm"
                   :class="{ 'border-red-500': form.errors.brand_id }"
                 >
                   <option value="">Select a brand</option>
@@ -79,37 +79,19 @@
                 <p v-if="form.errors.brand_id" class="mt-1 text-sm text-red-600">{{ form.errors.brand_id }}</p>
               </div>
 
-              <!-- Category -->
-              <div>
-                <label for="category_id" class="block text-sm font-medium text-gray-700">
-                  Category <span class="text-red-500">*</span>
-                </label>
-                <select
-                  id="category_id"
-                  v-model="form.category_id"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  :class="{ 'border-red-500': form.errors.category_id }"
-                >
-                  <option value="">Select a categor</option>
-                  <option v-for="category in categories" :key="category.id" :value="category.id">
-                    {{ category.name }}
-                  </option>
-                </select>
-                <p v-if="form.errors.category_id" class="mt-1 text-sm text-red-600">{{ form.errors.category_id }}</p>
-              </div>
 
               <!-- Collection -->
               <div>
                 <label for="collection_id" class="block text-sm font-medium text-gray-700">
-                  Collection
+                  Collection <span class="text-red-500">*</span>
                 </label>
                 <select
                   id="collection_id"
                   v-model="form.collection_id"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 sm:text-sm"
                   :class="{ 'border-red-500': form.errors.collection_id }"
                 >
-                  <option value="">Select a collection (optional)</option>
+                  <option value="">Select a collection</option>
                   <option v-for="collection in collections" :key="collection.id" :value="collection.id">
                     {{ collection.name }}
                   </option>
@@ -129,7 +111,7 @@
                   step="0.01"
                   min="0"
                   @input="formatPrice"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 sm:text-sm"
                   :class="{ 'border-red-500': form.errors.price }"
                   placeholder="0.00"
                 />
@@ -147,7 +129,7 @@
                   id="quantity"
                   v-model="form.quantity"
                   min="0"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 sm:text-sm"
                   :class="{ 'border-red-500': form.errors.quantity }"
                   placeholder="0"
                 />
@@ -166,7 +148,7 @@
                   id="description"
                   v-model="form.description"
                   rows="4"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 sm:text-sm"
                   :class="{ 'border-red-500': form.errors.description }"
                   placeholder="Enter product description"
                 ></textarea>
@@ -181,7 +163,7 @@
                 <select
                   id="status"
                   v-model="form.status"
-                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 focus:outline-none focus:ring-gray-900 focus:border-gray-900 sm:text-sm"
                   :class="{ 'border-red-500': form.errors.status }"
                 >
                   <option value="active">Active</option>
@@ -198,7 +180,7 @@
                     id="featured"
                     type="checkbox"
                     v-model="form.featured"
-                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300 rounded"
                   />
                   <label for="featured" class="ml-2 block text-sm text-gray-900">
                     Featured Product
@@ -212,13 +194,13 @@
                 <label class="block text-sm font-medium text-gray-700">
                   Product Images
                 </label>
-                <div class="mt-1 flex justify-center px-4 sm:px-6 pt-4 sm:pt-5 pb-4 sm:pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                <div class="mt-1 flex justify-center px-4 sm:px-6 pt-4 sm:pt-5 pb-4 sm:pb-6 border-2 border-gray-300 border-dashed rounded-xl">
                   <div class="space-y-1 text-center">
                     <svg class="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                       <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                     <div class="flex flex-col sm:flex-row text-sm text-gray-600 items-center justify-center">
-                      <label for="images" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+                      <label for="images" class="relative cursor-pointer bg-white rounded-xl font-medium text-gray-900 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
                         <span>Upload files</span>
                         <input id="images" name="images" type="file" multiple accept="image/*" @change="handleImageUpload" class="sr-only" />
                       </label>
@@ -251,14 +233,14 @@
           <div class="mt-4 sm:mt-6 flex flex-col sm:flex-row sm:justify-end sm:space-x-3 space-y-3 sm:space-y-0">
             <Link
               :href="route('admin.products.index')"
-              class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 w-full sm:w-auto"
+              class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full sm:w-auto"
             >
               Cancel
             </Link>
             <button
               type="submit"
               :disabled="form.processing"
-              class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 w-full sm:w-auto"
+              class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-white bg-gray-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 disabled:opacity-50 w-full sm:w-auto"
             >
               <svg v-if="form.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -280,7 +262,6 @@ import AdminLayout from "@/Pages/Components/AdminLAyout.vue";
 
 const props = defineProps({
   brands: Array,
-  categories: Array,
   collections: Array
 });
 
@@ -288,7 +269,6 @@ const form = useForm({
   name: '',
   description: '',
   brand_id: '',
-  category_id: '',
   collection_id: '',
   price: '',
   quantity: '',
@@ -330,7 +310,6 @@ const submit = () => {
   formData.append('slug', generateSlug(form.name));
   formData.append('description', form.description);
   formData.append('brand_id', form.brand_id);
-  formData.append('category_id', form.category_id);
   formData.append('collection_id', form.collection_id);
   formData.append('price', cleanPrice);
   formData.append('quantity', form.quantity);
@@ -344,7 +323,7 @@ const submit = () => {
   form.post(route('admin.products.store'), {
     data: formData,
     onSuccess: () => {
-      form.reset('name', 'description', 'brand_id', 'category_id', 'collection_id', 'price', 'quantity', 'status', 'featured');
+      form.reset('name', 'description', 'brand_id', 'collection_id', 'price', 'quantity', 'status', 'featured');
       form.images = [];
       imagePreviews.value = [];
     },

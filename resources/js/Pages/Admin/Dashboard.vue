@@ -1,183 +1,172 @@
-
 <template>
   <AdminLayout>
-    <div class="p-4 sm:p-6">
-      <div class="mb-6">
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Dashboard Overview</h1>
-        <p class="text-gray-600 mt-2 text-sm sm:text-base">Welcome back! Here's what's happening with your store today.</p>
+    <Head title="Dashboard" />
+
+    <!-- Greeting -->
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">{{ greeting }}, {{ firstName }}</h1>
+        <p class="mt-1 text-sm text-gray-500">Here's how Bold Couture is doing today.</p>
+      </div>
+      <div class="flex gap-2">
+        <Link :href="route('admin.orders.index')" class="rounded-xl bg-white px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-200 hover:ring-gray-300 transition">
+          View orders
+        </Link>
+      </div>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <div class="relative overflow-hidden rounded-2xl bg-gray-900 p-6 text-white">
+        <div class="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/5" />
+        <div class="absolute -right-2 bottom-0 h-16 w-16 rounded-full bg-white/5" />
+        <p class="text-sm text-gray-300">Revenue this month</p>
+        <p class="mt-3 text-3xl font-semibold tracking-tight">{{ formatMoney(statistics.revenueThisMonth) }}</p>
+        <p class="mt-2 text-xs text-gray-400">{{ formatMoney(yearRevenue) }} so far this year</p>
       </div>
 
-      <!-- Statistics Cards -->
-      <div class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <!-- Total Products -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 border-l-4 border-blue-500">
-          <div class="flex items-center">
-            <div class="p-2 sm:p-3 rounded-full bg-blue-100 mr-3 sm:mr-4">
-              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs sm:text-sm font-medium text-gray-600">Total Products</p>
-              <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ statistics.totalProducts }}</p>
-            </div>
-          </div>
+      <div v-for="card in kpis" :key="card.label" class="rounded-2xl bg-white p-6 ring-1 ring-gray-900/5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-gray-500">{{ card.label }}</p>
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl" :class="card.tint">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" :d="card.icon" /></svg>
+          </span>
         </div>
+        <p class="mt-3 text-3xl font-semibold tracking-tight">{{ card.value }}</p>
+        <p class="mt-2 text-xs text-gray-400">{{ card.hint }}</p>
+      </div>
+    </div>
 
-        <!-- Total Orders -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 border-l-4 border-green-500">
-          <div class="flex items-center">
-            <div class="p-2 sm:p-3 rounded-full bg-green-100 mr-3 sm:mr-4">
-              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs sm:text-sm font-medium text-gray-600">Total Orders</p>
-              <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ statistics.totalOrders }}</p>
-              <p class="text-xs text-gray-500">{{ statistics.ordersThisMonth }} this month</p>
-            </div>
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
+      <!-- Revenue chart -->
+      <div class="xl:col-span-2 rounded-2xl bg-white p-6 ring-1 ring-gray-900/5">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <h2 class="font-semibold">Revenue</h2>
+            <p class="text-sm text-gray-500">Completed orders, {{ currentYear }}</p>
           </div>
+          <p class="text-sm font-medium">{{ formatMoney(yearRevenue) }}</p>
         </div>
-
-        <!-- Total Users -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 border-l-4 border-purple-500">
-          <div class="flex items-center">
-            <div class="p-2 sm:p-3 rounded-full bg-purple-100 mr-3 sm:mr-4">
-              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-              </svg>
+        <div class="flex h-56 items-end gap-2 sm:gap-3">
+          <div v-for="(revenue, index) in monthlyRevenue" :key="index" class="group flex h-full flex-1 flex-col items-center gap-2">
+            <div class="relative flex w-full flex-1 items-end">
+              <div
+                class="w-full rounded-lg transition-colors"
+                :class="index === currentMonth ? 'bg-gray-900' : 'bg-gray-200 group-hover:bg-gray-300'"
+                :style="{ height: Math.max((Number(revenue) / maxRevenue) * 100, 3) + '%' }"
+              />
+              <span class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100">
+                {{ formatMoney(revenue) }}
+              </span>
             </div>
-            <div>
-              <p class="text-xs sm:text-sm font-medium text-gray-600">Total Users</p>
-              <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ statistics.totalUsers }}</p>
-              <p class="text-xs text-gray-500">{{ statistics.newUsersThisMonth }} new this month</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Monthly Revenue -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 border-l-4 border-yellow-500">
-          <div class="flex items-center">
-            <div class="p-2 sm:p-3 rounded-full bg-yellow-100 mr-3 sm:mr-4">
-              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs sm:text-sm font-medium text-gray-600">Monthly Revenue</p>
-              <p class="text-xl sm:text-2xl font-bold text-gray-900">${{ formatCurrency(statistics.revenueThisMonth) }}</p>
-              <p class="text-xs text-gray-500">This month</p>
-            </div>
+            <span class="text-[11px]" :class="index === currentMonth ? 'font-semibold text-gray-900' : 'text-gray-400'">{{ months[index] }}</span>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <!-- Monthly Revenue Chart -->
-        <div class="lg:col-span-2 bg-white rounded-lg shadow-md p-4 sm:p-6">
-          <h2 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Monthly Revenue ({{ new Date().getFullYear() }})</h2>
-          <div class="h-48 sm:h-64 flex items-end justify-between space-x-1 sm:space-x-2">
-            <div v-for="(revenue, index) in monthlyRevenue" :key="index" class="flex-1 flex flex-col items-center">
-              <div 
-                class="w-full bg-blue-500 rounded-t hover:bg-blue-600 transition-colors duration-200"
-                :style="{ height: Math.max((revenue / Math.max(...monthlyRevenue, 1)) * 180, 3) + 'px' }"
-                :title="`$${formatCurrency(revenue)}`"
-              ></div>
-              <span class="text-xs text-gray-600 mt-1 sm:mt-2">{{ getMonthName(index) }}</span>
-            </div>
-          </div>
+      <!-- Order status -->
+      <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-900/5">
+        <div class="mb-6">
+          <h2 class="font-semibold">Order status</h2>
+          <p class="text-sm text-gray-500">{{ totalStatusOrders }} orders in total</p>
         </div>
+        <ul class="space-y-5">
+          <li v-for="(count, status) in orderStatusCounts" :key="status">
+            <div class="flex items-center justify-between text-sm mb-2">
+              <span class="flex items-center gap-2 capitalize text-gray-700">
+                <span class="h-2 w-2 rounded-full" :class="statusStyles(status).dot" />
+                {{ status }}
+              </span>
+              <span class="font-medium">{{ count }}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-gray-100">
+              <div class="h-1.5 rounded-full transition-all" :class="statusStyles(status).dot" :style="{ width: percentOf(count) + '%' }" />
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
 
-        <!-- Order Status Distribution -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
-          <h2 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Order Status</h2>
-          <div class="space-y-2 sm:space-y-3">
-            <div v-for="(count, status) in orderStatusCounts" :key="status" class="flex items-center justify-between">
-              <div class="flex items-center">
-                <div :class="getStatusColor(status)" class="w-3 h-3 rounded-full mr-3"></div>
-                <span class="text-sm text-gray-700 capitalize">{{ status }}</span>
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-6">
+      <!-- Recent orders -->
+      <div class="rounded-2xl bg-white ring-1 ring-gray-900/5">
+        <div class="flex items-center justify-between px-6 pt-6 pb-4">
+          <div>
+            <h2 class="font-semibold">Recent orders</h2>
+            <p class="text-sm text-gray-500">Last 7 days</p>
+          </div>
+          <Link :href="route('admin.orders.index')" class="text-sm font-medium text-gray-500 hover:text-gray-900">View all →</Link>
+        </div>
+        <ul v-if="recentOrders.length > 0" class="divide-y divide-gray-100">
+          <li v-for="order in recentOrders" :key="order.id">
+            <Link :href="route('admin.orders.show', order.id)" class="flex items-center gap-4 px-6 py-3.5 hover:bg-gray-50 transition-colors">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600">
+                {{ (order.user?.name || '?').charAt(0).toUpperCase() }}
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate">{{ order.user ? order.user.name : 'Guest' }}</p>
+                <p class="text-xs text-gray-400">Order #{{ order.id }} · {{ formatDate(order.created_at) }}</p>
               </div>
-              <span class="text-sm font-medium text-gray-900">{{ count }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <!-- Recent Orders -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
-          <div class="mb-3 sm:mb-4">
-            <h2 class="text-base sm:text-lg font-semibold text-gray-900">Recent Orders</h2>
-          </div>
-          <div v-if="recentOrders.length > 0" class="space-y-2 sm:space-y-3">
-            <div v-for="order in recentOrders" :key="order.id" class="flex flex-col sm:flex-row sm:items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
-              <div class="mb-2 sm:mb-0">
-                <p class="text-sm font-medium text-gray-900">Order #{{ order.id }}</p>
-                <p class="text-xs text-gray-600">{{ order.user ? order.user.name : 'Unknown' }}</p>
-              </div>
-              <div class="text-right sm:text-left">
-                <p class="text-sm font-medium text-gray-900">${{ formatCurrency(order.total) }}</p>
-                <span :class="getStatusColor(order.status)" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize">
+              <div class="text-right">
+                <p class="text-sm font-medium">{{ formatMoney(order.total) }}</p>
+                <span class="mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium capitalize" :class="statusStyles(order.status).pill">
                   {{ order.status }}
                 </span>
               </div>
-            </div>
-          </div>
-          <div v-else class="text-gray-500 text-center py-6 sm:py-8">
-            No recent orders
-          </div>
-        </div>
-
-        <!-- Low Stock Products -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4">
-            <h2 class="text-base sm:text-lg font-semibold text-gray-900 mb-2 sm:mb-0">Low Stock Alert</h2>
-            <Link :href="route('admin.products.index')" class="text-blue-600 hover:text-blue-800 text-sm">View all</Link>
-          </div>
-          <div v-if="lowStockProducts.length > 0" class="space-y-2 sm:space-y-3">
-            <div v-for="product in lowStockProducts" :key="product.id" class="flex flex-col sm:flex-row sm:items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
-              <div class="mb-2 sm:mb-0">
-                <p class="text-sm font-medium text-gray-900">{{ product.title }}</p>
-                <p class="text-xs text-gray-600">{{ product.brand?.name }} • {{ product.category?.name }}</p>
-              </div>
-              <div class="text-right sm:text-left">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                  {{ product.quantity }} left
-                </span>
-              </div>
-            </div>
-          </div>
-          <div v-else class="text-gray-500 text-center py-6 sm:py-8">
-            All products are well stocked
-          </div>
-        </div>
+            </Link>
+          </li>
+        </ul>
+        <p v-else class="px-6 pb-8 pt-4 text-center text-sm text-gray-400">No orders in the last 7 days</p>
       </div>
 
-      <!-- Top Selling Products -->
-      <div class="mt-4 sm:mt-6 bg-white rounded-lg shadow-md p-4 sm:p-6">
-        <h2 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Top Selling Products</h2>
-        <div v-if="topSellingProducts.length > 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-          <div v-for="item in topSellingProducts" :key="item.product_id" class="text-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow duration-200">
-            <div class="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-2 sm:mb-3 bg-gray-200 rounded-lg flex items-center justify-center">
-              <svg class="w-6 h-6 sm:w-8 sm:h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
-              </svg>
-            </div>
-            <p class="text-xs sm:text-sm font-medium text-gray-900 truncate">{{ item.product?.title || 'Unknown' }}</p>
-            <p class="text-xs text-gray-600 mt-1">{{ item.total_sold }} sold</p>
+      <!-- Low stock -->
+      <div class="rounded-2xl bg-white ring-1 ring-gray-900/5">
+        <div class="flex items-center justify-between px-6 pt-6 pb-4">
+          <div>
+            <h2 class="font-semibold">Low stock</h2>
+            <p class="text-sm text-gray-500">Fewer than 10 left</p>
           </div>
+          <Link :href="route('admin.products.index')" class="text-sm font-medium text-gray-500 hover:text-gray-900">Manage →</Link>
         </div>
-        <div v-else class="text-gray-500 text-center py-6 sm:py-8">
-          No sales data available
+        <ul v-if="lowStockProducts.length > 0" class="divide-y divide-gray-100">
+          <li v-for="product in lowStockProducts" :key="product.id" class="flex items-center gap-4 px-6 py-3.5">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium truncate">{{ product.title }}</p>
+              <p class="text-xs text-gray-400">{{ product.collection?.name || 'No collection' }}</p>
+            </div>
+            <span
+              class="rounded-full px-2.5 py-1 text-xs font-medium"
+              :class="product.quantity <= 3 ? 'bg-red-50 text-red-700' : 'bg-yellow-50 text-yellow-700'"
+            >
+              {{ product.quantity }} left
+            </span>
+          </li>
+        </ul>
+        <p v-else class="px-6 pb-8 pt-4 text-center text-sm text-gray-400">Everything is well stocked</p>
+      </div>
+    </div>
+
+    <!-- Top sellers -->
+    <div class="rounded-2xl bg-white p-6 ring-1 ring-gray-900/5">
+      <div class="mb-5">
+        <h2 class="font-semibold">Top sellers</h2>
+        <p class="text-sm text-gray-500">By units sold</p>
+      </div>
+      <div v-if="topSellingProducts.length > 0" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div v-for="(item, index) in topSellingProducts" :key="item.product_id" class="rounded-xl bg-gray-50 p-4">
+          <p class="text-xs font-medium text-gray-400">#{{ index + 1 }}</p>
+          <p class="mt-2 text-sm font-medium truncate">{{ item.product?.title || 'Unknown' }}</p>
+          <p class="text-xs text-gray-500">{{ item.total_sold }} sold</p>
         </div>
       </div>
+      <p v-else class="py-4 text-center text-sm text-gray-400">No sales yet. Top sellers will appear here.</p>
     </div>
   </AdminLayout>
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { computed } from "vue";
+import { Head, Link, usePage } from "@inertiajs/vue3";
 import AdminLayout from "@/Pages/Components/AdminLAyout.vue";
 
 const props = defineProps({
@@ -189,23 +178,60 @@ const props = defineProps({
   topSellingProducts: Array,
 });
 
-const formatCurrency = (amount) => {
-  return parseFloat(amount || 0).toFixed(2);
-};
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const now = new Date();
+const currentYear = now.getFullYear();
+const currentMonth = now.getMonth();
 
-const getMonthName = (index) => {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return months[index];
-};
+const firstName = computed(() => usePage().props.auth.user.name.split(" ")[0]);
+const greeting = computed(() => {
+  const hour = now.getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+});
 
-const getStatusColor = (status) => {
-  const colors = {
-    pending: 'bg-yellow-100 text-yellow-800',
-    processing: 'bg-blue-100 text-blue-800',
-    shipped: 'bg-purple-100 text-purple-800',
-    delivered: 'bg-green-100 text-green-800',
-    cancelled: 'bg-red-100 text-red-800',
-  };
-  return colors[status] || 'bg-gray-100 text-gray-800';
-};
+const yearRevenue = computed(() => props.monthlyRevenue.reduce((sum, value) => sum + Number(value || 0), 0));
+const maxRevenue = computed(() => Math.max(...props.monthlyRevenue.map(Number), 1));
+const totalStatusOrders = computed(() => Object.values(props.orderStatusCounts).reduce((sum, value) => sum + value, 0));
+const percentOf = (count) => (totalStatusOrders.value ? (count / totalStatusOrders.value) * 100 : 0);
+
+const kpis = computed(() => [
+  {
+    label: "Orders",
+    value: props.statistics.totalOrders,
+    hint: `${props.statistics.ordersThisMonth} this month`,
+    tint: "bg-blue-50 text-blue-600",
+    icon: "M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z",
+  },
+  {
+    label: "Customers",
+    value: props.statistics.totalUsers,
+    hint: `${props.statistics.newUsersThisMonth} new this month`,
+    tint: "bg-rose-50 text-rose-600",
+    icon: "M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z",
+  },
+  {
+    label: "Products",
+    value: props.statistics.totalProducts,
+    hint: `${props.lowStockProducts.length} running low`,
+    tint: "bg-emerald-50 text-emerald-600",
+    icon: "M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z",
+  },
+]);
+
+const formatMoney = (amount) =>
+  "M " + Number(amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const formatDate = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+const statusStyles = (status) =>
+  ({
+    pending: { dot: "bg-yellow-400", pill: "bg-yellow-50 text-yellow-700" },
+    processing: { dot: "bg-blue-500", pill: "bg-blue-50 text-blue-700" },
+    shipped: { dot: "bg-violet-500", pill: "bg-violet-50 text-violet-700" },
+    delivered: { dot: "bg-emerald-500", pill: "bg-emerald-50 text-emerald-700" },
+    completed: { dot: "bg-emerald-500", pill: "bg-emerald-50 text-emerald-700" },
+    cancelled: { dot: "bg-red-400", pill: "bg-red-50 text-red-700" },
+  })[status] || { dot: "bg-gray-300", pill: "bg-gray-100 text-gray-600" };
 </script>

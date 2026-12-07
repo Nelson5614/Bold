@@ -1,21 +1,21 @@
 <template>
   <AdminLayout>
-    <div class="p-4 sm:p-6">
+    <div class="">
       <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6">
         <div class="mb-4 sm:mb-0">
-          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Collection Details</h1>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">Collection Details</h1>
           <p class="text-sm sm:text-base text-gray-600">View detailed collection information</p>
         </div>
         <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
           <Link
             :href="route('admin.collections.edit', collection.id)"
-            class="inline-flex items-center px-3 sm:px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 w-full sm:w-auto justify-center"
+            class="inline-flex items-center px-3 sm:px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-white bg-gray-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full sm:w-auto justify-center"
           >
             Edit Collection
           </Link>
           <Link
             :href="route('admin.collections.index')"
-            class="inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 w-full sm:w-auto justify-center"
+            class="inline-flex items-center px-3 sm:px-4 py-2 border border-gray-300 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full sm:w-auto justify-center"
           >
             Back to Collections
           </Link>
@@ -23,15 +23,15 @@
       </div>
 
       <!-- Flash Messages -->
-      <div v-if="$page.props.flash.success" class="mb-3 sm:mb-4 bg-green-100 border border-green-400 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
+      <div v-if="$page.props.flash.success" class="mb-3 sm:mb-4 bg-green-100 border border-green-200 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
         <span class="block">{{ $page.props.flash.success }}</span>
       </div>
-      <div v-if="$page.props.flash.error" class="mb-3 sm:mb-4 bg-red-100 border border-red-400 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
+      <div v-if="$page.props.flash.error" class="mb-3 sm:mb-4 bg-red-100 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
         <span class="block">{{ $page.props.flash.error }}</span>
       </div>
 
       <!-- Collection Details Card -->
-      <div class="bg-white shadow-lg rounded-lg overflow-hidden mb-6">
+      <div class="bg-white overflow-hidden mb-6 rounded-2xl ring-1 ring-gray-900/5">
         <div class="p-4 sm:p-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
             <!-- Left Column - Collection Information -->
@@ -145,7 +145,7 @@
                   <Link
                     :href="route('collections.show', collection.slug)"
                     target="_blank"
-                    class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 w-full justify-center"
+                    class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full justify-center"
                   >
                     <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -155,7 +155,7 @@
                   </Link>
                   <Link
                     :href="route('admin.products.create') + `?collection_id=${collection.id}`"
-                    class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 w-full justify-center"
+                    class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-xl text-white bg-gray-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full justify-center"
                   >
                     <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -170,7 +170,7 @@
       </div>
 
       <!-- Products in Collection -->
-      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div class="bg-white overflow-hidden rounded-2xl ring-1 ring-gray-900/5">
         <div class="px-4 sm:px-6 py-4 border-b border-gray-200">
           <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center">
             <h2 class="text-base sm:text-lg font-semibold text-gray-900 mb-2 sm:mb-0">Products in Collection</h2>
@@ -199,7 +199,7 @@
                   </Link>
                   <Link
                     :href="route('admin.products.edit', product.id)"
-                    class="text-blue-600 hover:text-blue-900 text-sm"
+                    class="text-gray-900 hover:text-gray-500 text-sm"
                   >
                     Edit
                   </Link>
@@ -260,7 +260,7 @@
                       </Link>
                       <Link
                         :href="route('admin.products.edit', product.id)"
-                        class="text-blue-600 hover:text-blue-900"
+                        class="text-gray-900 hover:text-gray-500"
                       >
                         Edit
                       </Link>

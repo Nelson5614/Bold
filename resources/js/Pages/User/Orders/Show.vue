@@ -1,4 +1,5 @@
 <script setup>
+import { formatMoney } from "@/Components/Couture/money";
 import { Link } from "@inertiajs/vue3";
 import UserLayout from "../Layouts/UserLayout.vue";
 
@@ -9,27 +10,21 @@ defineProps({
     }
 });
 
-const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-LS', {
-        style: 'currency',
-        currency: 'LSL',
-        minimumFractionDigits: 0
-    }).format(price);
-};
+const formatPrice = (price) => formatMoney(price);
 </script>
 
 <template>
     <UserLayout>
-        <div class="min-h-screen bg-gray-50 py-8">
+        <div class="py-8">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <!-- Header -->
                 <div class="mb-8">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h1 class="text-3xl font-bold text-gray-900">Order #{{ order.id }}</h1>
+                            <h1 class="font-display font-extrabold uppercase tracking-tighter leading-[0.95] text-[clamp(2.2rem,5vw,4rem)] text-gray-900">Order #{{ order.id }}</h1>
                             <p class="mt-2 text-gray-600">Placed on {{ new Date(order.created_at).toLocaleDateString() }}</p>
                         </div>
-                        <Link :href="route('orders.index')" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                        <Link :href="route('orders.index')" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-full text-gray-700 bg-white hover:bg-gray-50 transition-colors">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                             </svg>
@@ -42,7 +37,7 @@ const formatPrice = (price) => {
                     <!-- Order Details -->
                     <div class="lg:col-span-2 space-y-6">
                         <!-- Order Status -->
-                        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+                        <div class="bg-white p-6 rounded-[28px] ring-1 ring-black/5">
                             <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Status</h2>
                             <div class="flex items-center justify-between">
                                 <div>
@@ -75,15 +70,16 @@ const formatPrice = (price) => {
                         </div>
 
                         <!-- Order Items -->
-                        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+                        <div class="bg-white p-6 rounded-[28px] ring-1 ring-black/5">
                             <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Items</h2>
                             <div class="space-y-4">
                                 <div v-for="item in order.orderItems" :key="item.id" class="flex items-center space-x-4 py-4 border-b border-gray-200 last:border-b-0">
                                     <img :src="`/product_images/${item.product.image}`" 
-                                         :alt="item.product.name"
-                                         class="w-16 h-16 rounded-lg object-cover">
+                                         :alt="item.product.title"
+                                         class="w-16 h-16 rounded-2xl object-cover">
                                     <div class="flex-1">
-                                        <h3 class="text-sm font-medium text-gray-900">{{ item.product.name }}</h3>
+                                        <h3 class="text-sm font-medium text-gray-900">{{ item.product.title }}</h3>
+                                        <p v-if="item.variant_label" class="text-sm text-gray-600">{{ item.variant_label }}</p>
                                         <p class="text-sm text-gray-600">Quantity: {{ item.quantity }}</p>
                                     </div>
                                     <div class="text-right">
@@ -95,7 +91,7 @@ const formatPrice = (price) => {
                         </div>
 
                         <!-- Order Address -->
-                        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+                        <div class="bg-white p-6 rounded-[28px] ring-1 ring-black/5">
                             <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Address</h2>
                             <div v-if="order.userAddress" class="text-gray-700">
                                 <p class="font-medium">{{ order.userAddress.first_name }} {{ order.userAddress.last_name }}</p>
@@ -113,7 +109,7 @@ const formatPrice = (price) => {
 
                     <!-- Order Summary -->
                     <div class="lg:col-span-1">
-                        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 sticky top-8">
+                        <div class="bg-white p-6 sticky top-8 rounded-[28px] ring-1 ring-black/5">
                             <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
                             <div class="space-y-3">
                                 <div class="flex justify-between text-sm">
@@ -137,10 +133,10 @@ const formatPrice = (price) => {
                             </div>
 
                             <div class="mt-6 space-y-3">
-                                <Link :href="route('home')" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700 transition-colors">
+                                <Link :href="route('home')" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium text-white transition-colors bg-ink hover:bg-black rounded-full focus:ring-ink">
                                     Continue Shopping
                                 </Link>
-                                <button v-if="order.status === 'pending'" class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                                <button v-if="order.status === 'pending'" class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-full text-gray-700 bg-white hover:bg-gray-50 transition-colors">
                                     Cancel Order
                                 </button>
                             </div>

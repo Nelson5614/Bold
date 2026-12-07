@@ -11,7 +11,7 @@ class AdminBrandController extends Controller
 {
     public function index()
     {
-        $brands = Brand::orderBy('id', 'asc')->get();
+        $brands = Brand::withCount('products')->orderBy('id', 'asc')->get();
         return inertia('Admin/Brands/Index', [
             'brands' => $brands
         ]);

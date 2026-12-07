@@ -13,6 +13,7 @@ class Collection extends Model
         'name',
         'slug',
         'description',
+        'image',
         'is_active',
     ];
     

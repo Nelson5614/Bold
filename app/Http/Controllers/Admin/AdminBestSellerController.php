@@ -16,7 +16,7 @@ class AdminBestSellerController extends Controller
      */
     public function index(Request $request)
     {
-        $query = OrderItem::with('product.brand', 'product.category')
+        $query = OrderItem::with('product.brand', 'product.collection')
             ->select('product_id', \DB::raw('SUM(quantity) as total_sold'), \DB::raw('SUM(unit_price * quantity) as total_revenue'))
             ->groupBy('product_id')
             ->having('total_sold', '>', 0)
@@ -71,7 +71,7 @@ class AdminBestSellerController extends Controller
      */
     public function create()
     {
-        $products = Product::with('brand', 'category')
+        $products = Product::with('brand', 'collection')
             ->where('is_published', true)
             ->orderBy('title')
             ->get();
@@ -105,7 +105,7 @@ class AdminBestSellerController extends Controller
      */
     public function show($productId)
     {
-        $product = Product::with(['brand', 'category', 'product_images'])
+        $product = Product::with(['brand', 'collection', 'product_images'])
             ->findOrFail($productId);
 
         $salesData = OrderItem::with('order')
@@ -151,7 +151,7 @@ class AdminBestSellerController extends Controller
      */
     public function edit($productId)
     {
-        $product = Product::with('brand', 'category')
+        $product = Product::with('brand', 'collection')
             ->findOrFail($productId);
 
         return inertia('Admin/BestSellers/Edit', [
@@ -194,7 +194,7 @@ class AdminBestSellerController extends Controller
         $limit = $request->input('limit', 10);
         $dateRange = $request->input('date_range', 'all');
 
-        $query = OrderItem::with('product.brand', 'product.category')
+        $query = OrderItem::with('product.brand', 'product.collection')
             ->select('product_id', \DB::raw('SUM(quantity) as total_sold'), \DB::raw('SUM(unit_price * quantity) as total_revenue'))
             ->groupBy('product_id')
             ->having('total_sold', '>', 0)

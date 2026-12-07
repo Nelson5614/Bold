@@ -1,11 +1,17 @@
-<template>
-    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-        <div>
-            <slot name="logo" />
-        </div>
+<script setup>
+import UserLayout from '@/Pages/User/Layouts/UserLayout.vue';
+</script>
 
-        <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
-            <slot />
+<template>
+    <UserLayout>
+        <div class="flex flex-col items-center pb-10">
+            <div class="mb-8">
+                <slot name="logo" />
+            </div>
+
+            <div class="panel w-full sm:max-w-md p-8 sm:p-10">
+                <slot />
+            </div>
         </div>
-    </div>
+    </UserLayout>
 </template>

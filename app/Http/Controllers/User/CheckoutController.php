@@ -20,27 +20,10 @@ class CheckoutController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $cartData = Cart::getProductsAndCartItems();
-        $products = $cartData[0];
-        $cartItemsData = $cartData[1];
+        $cartItems = Cart::lines();
 
-        if (count($cartItemsData) === 0) {
+        if ($cartItems->isEmpty()) {
             return redirect()->route('home')->with('info', 'Your cart is empty');
-        }
-
-        // Merge products with cart items data
-        $cartItems = [];
-        foreach ($products as $product) {
-            if (isset($cartItemsData[$product->id])) {
-                $cartItems[] = [
-                    'id' => $cartItemsData[$product->id]['id'] ?? null,
-                    'user_id' => $cartItemsData[$product->id]['user_id'] ?? null,
-                    'product_id' => $product->id,
-                    'quantity' => $cartItemsData[$product->id]['quantity'],
-                    'price' => $cartItemsData[$product->id]['price'] ?? $product->price,
-                    'product' => $product
-                ];
-            }
         }
 
         $userAddresses = [];
@@ -86,34 +69,22 @@ class CheckoutController extends Controller
             return redirect()->back()->withErrors($e->errors())->withInput();
         }
 
-        $cartData = Cart::getProductsAndCartItems();
-        $products = $cartData[0];
-        $cartItemsData = $cartData[1];
+        $lines = Cart::lines();
 
-        if (count($cartItemsData) === 0) {
+        if ($lines->isEmpty()) {
             \Log::warning('Empty cart during checkout');
             return redirect()->route('home')->with('error', 'Your cart is empty');
         }
 
-        \Log::info('Cart data loaded', [
-            'products_count' => count($products),
-            'cart_items_count' => count($cartItemsData)
-        ]);
+        \Log::info('Cart data loaded', ['lines_count' => $lines->count()]);
 
         try {
             DB::beginTransaction();
             \Log::info('Database transaction started');
 
             // Calculate total amount
-            $totalAmount = 0;
-            foreach ($products as $product) {
-                if (isset($cartItemsData[$product->id])) {
-                    $quantity = $cartItemsData[$product->id]['quantity'];
-                    $price = $cartItemsData[$product->id]['price'] ?? $product->price;
-                    $totalAmount += $price * $quantity;
-                }
-            }
-            
+            $totalAmount = Cart::total($lines);
+
             \Log::info('Total amount calculated', ['total_amount' => $totalAmount]);
 
             // Create order
@@ -129,21 +100,16 @@ class CheckoutController extends Controller
             \Log::info('Order created', ['order_id' => $order->id, 'order_data' => $order->toArray()]);
 
             // Create order items
-            foreach ($products as $product) {
-                if (isset($cartItemsData[$product->id])) {
-                    $quantity = $cartItemsData[$product->id]['quantity'];
-                    $price = $cartItemsData[$product->id]['price'] ?? $product->price;
-                    
-                    OrderItem::create([
-                        'order_id' => $order->id,
-                        'product_id' => $product->id,
-                        'quantity' => $quantity,
-                        'unit_price' => $price,
-                    ]);
-
-                    // Update product stock (M-Pesa will update after payment confirmation)
-                    // Stock is not decremented here - it will be updated after successful payment
-                }
+            foreach ($lines as $line) {
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $line['product_id'],
+                    'product_variant_id' => $line['variant_id'],
+                    'variant_label' => $line['label'],
+                    'quantity' => $line['quantity'],
+                    'unit_price' => $line['price'],
+                ]);
+                // Stock is reduced after successful payment (PaymentController)
             }
 
             // Clear cart

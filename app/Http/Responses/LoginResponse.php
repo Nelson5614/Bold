@@ -40,10 +40,7 @@ class LoginResponse implements LoginResponseContract
 
         // Check if user has items in cart and redirect to checkout
         if (auth()->check()) {
-            $cartData = \App\Helpers\Cart::getProductsAndCartItems();
-            $cartItemsData = $cartData[1];
-            
-            if (count($cartItemsData) > 0) {
+            if (\App\Helpers\Cart::lines()->isNotEmpty()) {
                 return redirect()->route('checkout.index');
             }
         }

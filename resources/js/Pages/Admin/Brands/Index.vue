@@ -1,29 +1,29 @@
 <template>
   <AdminLayout>
-    <div class="p-4 sm:p-6">
+    <div class="">
       <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6">
         <div class="mb-4 sm:mb-0">
-          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Brands Management</h1>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">Brands Management</h1>
           <p class="text-sm sm:text-base text-gray-600">Manage your product brands</p>
         </div>
         <Link
           :href="route('admin.brands.create')"
-          class="inline-flex items-center px-3 sm:px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 w-full sm:w-auto justify-center"
+          class="inline-flex items-center px-3 sm:px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-white bg-gray-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 w-full sm:w-auto justify-center"
         >
           Add New Brand
         </Link>
       </div>
 
       <!-- Flash Messages -->
-      <div v-if="$page.props.flash.success" class="mb-3 sm:mb-4 bg-green-100 border border-green-400 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
+      <div v-if="$page.props.flash.success" class="mb-3 sm:mb-4 bg-green-100 border border-green-200 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
         <span class="block">{{ $page.props.flash.success }}</span>
       </div>
-      <div v-if="$page.props.flash.error" class="mb-3 sm:mb-4 bg-red-100 border border-red-400 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
+      <div v-if="$page.props.flash.error" class="mb-3 sm:mb-4 bg-red-100 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded relative text-sm">
         <span class="block">{{ $page.props.flash.error }}</span>
       </div>
 
       <!-- Brands Table -->
-      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div class="bg-white overflow-hidden rounded-2xl ring-1 ring-gray-900/5">
         <!-- Mobile Card View -->
         <div class="sm:hidden">
           <div v-for="brand in brands" :key="brand.id" class="border-b border-gray-200 p-4 hover:bg-gray-50">
@@ -35,7 +35,7 @@
               <div class="flex space-x-2">
                 <Link
                   :href="route('admin.brands.edit', brand.id)"
-                  class="text-blue-600 hover:text-blue-900 text-sm"
+                  class="text-gray-900 hover:text-gray-500 text-sm"
                 >
                   Edit
                 </Link>
@@ -51,7 +51,7 @@
               <p class="text-xs text-gray-600"><span class="font-medium">Slug:</span> {{ brand.slug }}</p>
               <p class="text-xs text-gray-600"><span class="font-medium">Description:</span> {{ brand.description || 'No description' }}</p>
               <div class="flex items-center">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
                   {{ brand.products_count || 0 }} products
                 </span>
               </div>
@@ -90,7 +90,7 @@
                   </div>
                 </td>
                 <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
                     {{ brand.products_count || 0 }} products
                   </span>
                 </td>
@@ -98,7 +98,7 @@
                   <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-1 sm:space-y-0">
                     <Link
                       :href="route('admin.brands.edit', brand.id)"
-                      class="text-blue-600 hover:text-blue-900"
+                      class="text-gray-900 hover:text-gray-500"
                     >
                       Edit
                     </Link>
@@ -122,8 +122,8 @@
       </div>
 
       <!-- Delete Confirmation Modal -->
-      <div v-if="showDeleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-        <div class="relative top-10 sm:top-20 mx-auto p-4 sm:p-5 border w-11/12 sm:w-96 shadow-lg rounded-md bg-white">
+      <div v-if="showDeleteModal" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm overflow-y-auto h-full w-full z-50">
+        <div class="relative top-10 sm:top-20 mx-auto p-4 sm:p-5 border w-11/12 sm:w-96 bg-white rounded-2xl ring-1 ring-gray-900/5">
           <div class="mt-3 text-center">
             <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
               <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,13 +139,13 @@
             <div class="items-center px-4 py-3">
               <button
                 @click="deleteBrand"
-                class="px-4 py-2 bg-red-500 text-white text-sm sm:text-base font-medium rounded-md w-full shadow-sm hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300"
+                class="px-4 py-2 bg-red-500 text-white text-sm sm:text-base font-medium rounded-xl w-full shadow-sm hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300"
               >
                 Delete
               </button>
               <button
                 @click="showDeleteModal = false"
-                class="mt-3 px-4 py-2 bg-gray-300 text-gray-800 text-sm sm:text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                class="mt-3 px-4 py-2 bg-gray-300 text-gray-800 text-sm sm:text-base font-medium rounded-xl w-full shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300"
               >
                 Cancel
               </button>

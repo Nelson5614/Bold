@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Brand;
 use App\Models\Product;
-use App\Models\Category;
 use App\Models\Collection;
 use Illuminate\Support\Str;
 use App\Models\ProductImage;
@@ -18,14 +17,12 @@ class AdminProductController extends Controller
      */
     public function index()
     {
-        $products = Product::with('category', 'brand', 'collection', 'product_images')->get();
+        $products = Product::with('brand', 'collection', 'product_images')->get();
         $brands = Brand::all();
-        $categories = Category::all();
         $collections = Collection::all();
         return inertia('Admin/Products/Index', [
             'products' => $products,
             'brands' => $brands,
-            'categories' => $categories,
             'collections' => $collections,
         ]);
     }
@@ -36,11 +33,9 @@ class AdminProductController extends Controller
     public function create()
     {
         $brands = Brand::all();
-        $categories = Category::all();
         $collections = Collection::all();
         return inertia('Admin/Products/Create', [
             'brands' => $brands,
-            'categories' => $categories,
             'collections' => $collections
         ]);
     }
@@ -50,6 +45,8 @@ class AdminProductController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['collection_id' => 'required|exists:collections,id']);
+
         //dd($request->all());
         //dd($request->file('product_images'));
         $product = new Product();
@@ -59,7 +56,6 @@ class AdminProductController extends Controller
         $product->price = $request->price;
         $product->quantity = $request->quantity;
         $product->brand_id = $request->brand_id;
-        $product->category_id = $request->category_id;
         $product->collection_id = $request->collection_id;
         $product->is_published = $request->is_published ? 1 : 0;
         $product->instock = $request->instock ? 1 : 0;
@@ -89,7 +85,7 @@ class AdminProductController extends Controller
      */
     public function show(string $id)
     {
-        $product = Product::with('brand', 'category', 'collection', 'product_images')->findOrFail($id);
+        $product = Product::with('brand', 'collection', 'product_images')->findOrFail($id);
         return inertia('Admin/Products/Show', [
             'product' => $product
         ]);
@@ -100,14 +96,12 @@ class AdminProductController extends Controller
      */
     public function edit(string $id)
     {
-        $product = Product::with('brand', 'category', 'collection', 'product_images')->findOrFail($id);
+        $product = Product::with('brand', 'collection', 'product_images')->findOrFail($id);
         $brands = Brand::all();
-        $categories = Category::all();
         $collections = Collection::all();
         return inertia('Admin/Products/Edit', [
             'product' => $product,
             'brands' => $brands,
-            'categories' => $categories,
             'collections' => $collections
         ]);
     }
@@ -117,6 +111,8 @@ class AdminProductController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $request->validate(['collection_id' => 'required|exists:collections,id']);
+
         //dd($request->all());
         $product = Product::find($id);
         $product->title = $request->title;
@@ -125,7 +121,6 @@ class AdminProductController extends Controller
         $product->price = $request->price;
         $product->quantity = $request->quantity;
         $product->brand_id = $request->brand_id;
-        $product->category_id = $request->category_id;
         $product->collection_id = $request->collection_id;
         $product->is_published = $request->is_published ? 1 : 0;
         $product->instock = $request->instock ? 1 : 0;

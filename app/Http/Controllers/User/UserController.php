@@ -4,128 +4,88 @@ namespace App\Http\Controllers\User;
 
 use Inertia\Inertia;
 use App\Models\Product;
-use App\Models\Category;
 use App\Models\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Application;
 
 class UserController extends Controller
 {
     public function index()
     {
-        // Get featured products (using best sellers as featured for now)
-        $featuredProducts = Product::with(['brand', 'category', 'product_images'])
-            ->where('quantity', '>', 0)
-            ->orderBy('created_at', 'desc')
-            ->take(8)
+        $products = Product::with(['collection', 'product_images'])->withCount('colours')
+            ->where('is_published', true)
+            ->latest()
             ->get();
-            
-        $categories = Category::all();
-        
-        $collections = Collection::with(['products' => function($query) {
-            $query->with('brand', 'category', 'product_images');
-        }])
-        ->where('is_active', true)
-        ->get();
-        
-        $bestSellers = $this->getBestSellers();
-        
-        // About Us Data
-        $aboutUs = [
-            'stats' => [
-                'happy_customers' => $bestSellers->count() * 150,
-                'products_sold' => $featuredProducts->count() * 75,
-                'collections' => $collections->count(),
-                'customer_rating' => 4.8,
-            ],
-            'core_values' => [
-                [
-                    'title' => 'Quality',
-                    'description' => 'Uncompromising standards in every piece',
-                    'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
-                ],
-                [
-                    'title' => 'Innovation',
-                    'description' => 'Modern designs for contemporary living',
-                    'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'
-                ],
-                [
-                    'title' => 'Passion',
-                    'description' => 'Love for furniture and customer satisfaction',
-                    'icon' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
-                ],
-                [
-                    'title' => 'Value',
-                    'description' => 'Fair prices for exceptional quality',
-                ]
-            ]
-        ];
-        
-        return view('welcome', [
+
+        // Satin pyjama sets for the interactive hero, named by their actual colour.
+        // bg/word/ink tint the hero stage from the garment's own colour (black and white sets
+        // get greys); swatch is the garment colour. Outside the hero the page stays white/grey.
+        $looks = collect([
+            ['slug' => 'hot-pink', 'name' => 'Hot Pink', 'detail' => null, 'bg' => '#ffd3e6', 'word' => '#ff8fc0', 'ink' => '#3d0a22', 'swatch' => '#ff1f7a'],
+            ['slug' => 'black-piped', 'name' => 'Black', 'detail' => 'with white piping', 'bg' => '#e4e4e4', 'word' => '#cbcbcb', 'ink' => '#111111', 'swatch' => '#111111'],
+            ['slug' => 'lilac', 'name' => 'Lilac', 'detail' => null, 'bg' => '#ece5f7', 'word' => '#c3aee8', 'ink' => '#2b1d4a', 'swatch' => '#b49be0'],
+            ['slug' => 'navy', 'name' => 'Navy', 'detail' => null, 'bg' => '#dde4f1', 'word' => '#a9b9da', 'ink' => '#0f1b3d', 'swatch' => '#1d2a5a'],
+            ['slug' => 'blush-pink', 'name' => 'Blush Pink', 'detail' => null, 'bg' => '#f8e8e2', 'word' => '#e9b5aa', 'ink' => '#4a2620', 'swatch' => '#e9b0a6'],
+            ['slug' => 'white', 'name' => 'White', 'detail' => null, 'bg' => '#161616', 'word' => '#2e2e2e', 'ink' => '#f5f5f5', 'swatch' => '#f5f5f5'],
+            ['slug' => 'black', 'name' => 'Black', 'detail' => null, 'bg' => '#f2f2f2', 'word' => '#dcdcdc', 'ink' => '#111111', 'swatch' => '#111111'],
+        ]);
+
+        // The pyjama set is one product with colours; each hero colourway links to it with that colour pre-selected
+        $pyjamas = Product::with('colours')->where('slug', 'satin-pyjama-set')->where('is_published', true)->first();
+        $looks = $looks->map(function ($look) use ($pyjamas) {
+            $colourSlug = Str::slug(trim($look['name'] . ' ' . $look['detail']));
+            $hasColour = $pyjamas?->colours->contains(fn ($colour) => Str::slug($colour->name) === $colourSlug);
+
+            return $look + [
+                'image' => asset("images/pyjamas/{$look['slug']}.webp"),
+                'product_url' => $pyjamas
+                    ? route('products.show', $pyjamas->public_id) . ($hasColour ? "?colour={$colourSlug}" : '')
+                    : route('products.index'),
+                'price' => $pyjamas ? 'M' . number_format($pyjamas->price, 2) : null,
+            ];
+        });
+
+        // "Shop by collection" tiles. Photos come from the admin (Collections > Edit);
+        // a collection without one gets a plain tile rather than a stand-in picture.
+        $collections = Collection::where('is_active', true)
+            ->withCount('products')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($collection) => [
+                'name' => $collection->name,
+                'slug' => $collection->slug,
+                'count' => $collection->products_count,
+                'image' => $collection->image ? asset($collection->image) : null,
+            ]);
+
+        return view('home', [
+            'products' => $products,
+            'looks' => $looks,
             'collections' => $collections,
-            'bestSellers' => $bestSellers,
-            'products' => $featuredProducts,
-            'aboutUs' => $aboutUs,
-            'categories' => $categories,
-            'canLogin' => \Illuminate\Support\Facades\Route::has('login'),
-            'canRegister' => \Illuminate\Support\Facades\Route::has('register'),
-            'laravelVersion' => Application::VERSION,
-            'phpVersion' => PHP_VERSION,
         ]);
     }
 
-    /**
-     * Get best selling products
-     *
-     * @return \Illuminate\Database\Eloquent\Collection
-     */
-    protected function getBestSellers()
+    public function about()
     {
-        // First get the product IDs with their total sold quantities
-        $bestSellerIds = \DB::table('order_items')
-            ->select('product_id', \DB::raw('SUM(quantity) as total_sold'))
-            ->groupBy('product_id')
-            ->having('total_sold', '>', 0)
-            ->orderBy('total_sold', 'desc')
-            ->take(8)
-            ->pluck('product_id');
-
-        // Then fetch the complete product data with relationships
-        return Product::with(['brand', 'category', 'product_images'])
-            ->whereIn('id', $bestSellerIds)
-            ->get()
-            ->sortByDesc(function($product) use ($bestSellerIds) {
-                return array_search($product->id, $bestSellerIds->toArray());
-            });
+        return view('about');
     }
 
-    public function show($id)
+    public function show(Product $product)
     {
-        $product = Product::with('brand', 'category', 'product_images')->findOrFail($id);
+        $product->load('brand', 'collection', 'product_images', 'colours', 'variants');
+
         return Inertia::render('User/Show', [
             'product' => $product,
-        ]);
-    }
-
-    public function category($slug)
-    {
-        $category = Category::where('slug', $slug)->firstOrFail();
-        $products = Product::with('brand', 'category', 'product_images')
-            ->where('category_id', $category->id)
-            ->orderBy('id', 'asc')
-            ->get();
-        
-        return Inertia::render('User/Category', [
-            'category' => $category,
-            'products' => $products,
+            // ?colour=lilac pre-selects a colour (used by the home page hero)
+            'initialColour' => request('colour'),
         ]);
     }
 
     public function collection($slug)
     {
         $collection = Collection::where('slug', $slug)->firstOrFail();
-        $products = Product::with('brand', 'category', 'collection', 'product_images')
+        $products = Product::with('brand', 'collection', 'product_images')->withCount(['variants', 'colours'])
             ->where('collection_id', $collection->id)
             ->orderBy('id', 'asc')
             ->get();
@@ -133,17 +93,28 @@ class UserController extends Controller
         return Inertia::render('User/Collection', [
             'collection' => $collection,
             'products' => $products,
+            'collections' => $this->shopCollections(),
         ]);
     }
 
     public function products()
     {
-        $products = Product::with('brand', 'category', 'collection', 'product_images')
+        $products = Product::with('brand', 'collection', 'product_images')->withCount(['variants', 'colours'])
             ->orderBy('id', 'asc')
             ->paginate(12);
         
         return Inertia::render('User/Products', [
             'products' => $products,
+            'collections' => $this->shopCollections(),
         ]);
     }
+
+    /**
+     * Collections for the shop filter chips.
+     */
+    protected function shopCollections()
+    {
+        return Collection::where('is_active', true)->orderBy('id')->get(['id', 'name', 'slug']);
+    }
+
 }

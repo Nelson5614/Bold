@@ -3,19 +3,19 @@
     <div class="p-6">
       <div class="flex justify-between items-center mb-6">
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">Product Details</h1>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">Product Details</h1>
           <p class="text-gray-600">View detailed product information</p>
         </div>
         <div class="flex space-x-3">
           <Link
             :href="route('admin.products.edit', product.id)"
-            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-white bg-gray-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900"
           >
             Edit Product
           </Link>
           <Link
             :href="route('admin.products.index')"
-            class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900"
           >
             Back to Products
           </Link>
@@ -23,15 +23,15 @@
       </div>
 
       <!-- Flash Messages -->
-      <div v-if="$page.props.flash.success" class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative">
+      <div v-if="$page.props.flash.success" class="mb-4 bg-green-100 border border-green-200 text-green-700 px-4 py-3 rounded relative">
         <span class="block sm:inline">{{ $page.props.flash.success }}</span>
       </div>
-      <div v-if="$page.props.flash.error" class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
+      <div v-if="$page.props.flash.error" class="mb-4 bg-red-100 border border-red-200 text-red-700 px-4 py-3 rounded relative">
         <span class="block sm:inline">{{ $page.props.flash.error }}</span>
       </div>
 
       <!-- Product Details Card -->
-      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div class="bg-white overflow-hidden rounded-2xl ring-1 ring-gray-900/5">
         <div class="p-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <!-- Left Column - Product Images -->
@@ -98,10 +98,10 @@
                   <p class="mt-1 text-sm text-gray-900">{{ product.brand?.name || 'Not specified' }}</p>
                 </div>
 
-                <!-- Category -->
+                <!-- Collection -->
                 <div>
-                  <label class="block text-sm font-medium text-gray-700">Category</label>
-                  <p class="mt-1 text-sm text-gray-900">{{ product.category?.name || 'Not specified' }}</p>
+                  <label class="block text-sm font-medium text-gray-700">Collection</label>
+                  <p class="mt-1 text-sm text-gray-900">{{ product.collection?.name || 'Not specified' }}</p>
                 </div>
 
                 <!-- Price -->

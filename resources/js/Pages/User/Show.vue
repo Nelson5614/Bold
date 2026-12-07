@@ -1,199 +1,212 @@
 <script setup>
 import UserLayout from "./Layouts/UserLayout.vue";
-import { Link } from "@inertiajs/vue3";
-import { defineProps } from "vue";
-import {router} from "@inertiajs/vue3";
-import Swal from 'sweetalert2';
-import { usePage } from "@inertiajs/vue3";
+import { Head, Link } from "@inertiajs/vue3";
+import { computed, ref, watch } from "vue";
+import { formatMoney } from "@/Components/Couture/money";
+import { useAddToCart } from "@/Components/Couture/useAddToCart";
 
-const page = usePage();
-
-defineProps({
-    product: Object,
+const props = defineProps({
+    product: Object, // includes colours [{id, name, image}] and variants [{id, product_colour_id, size, quantity}]
+    initialColour: { type: String, default: null }, // ?colour=lilac
 });
 
-const addToCart = (product) => {
-    router.post(route("cart.store", product), {
-        onSuccess: () => {
-            if (page.props.flash.success) {
-                Swal.fire({
-                    toast: true,
-                    icon: "success",
-                    title: page.props.flash.success,
-                    position: "top-end",
-                    showConfirmButton: false,
-                    timer: 3000,
-                    timerProgressBar: true,
-                });
-            }
-        },
-    });
+const addToCart = useAddToCart();
+const slug = (text) => text.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+// ---- Variations ----
+const colours = computed(() => props.product.colours ?? []);
+const variants = computed(() => props.product.variants ?? []);
+const hasVariations = computed(() => variants.value.length > 0);
+const sizes = computed(() => [...new Set([...variants.value].sort((a, b) => a.id - b.id).map((v) => v.size).filter(Boolean))]);
+
+const stockFor = (colourId, size = null) =>
+    variants.value
+        .filter((v) => (colourId === null || v.product_colour_id === colourId) && (size === null || v.size === size))
+        .reduce((sum, v) => sum + Number(v.quantity), 0);
+
+const startColour =
+    colours.value.find((c) => props.initialColour && slug(c.name) === props.initialColour) ??
+    colours.value.find((c) => stockFor(c.id) > 0) ??
+    colours.value[0];
+const selectedColourId = ref(startColour?.id ?? null);
+const selectedSize = ref(sizes.value.length === 1 ? sizes.value[0] : null);
+const sizeError = ref(false);
+
+const selectedColour = computed(() => colours.value.find((c) => c.id === selectedColourId.value));
+const selectedVariant = computed(() => {
+    if (!hasVariations.value) return null;
+    if (sizes.value.length && !selectedSize.value) return null;
+    return variants.value.find(
+        (v) => (v.product_colour_id ?? null) === (selectedColourId.value ?? null) && (v.size ?? null) === (selectedSize.value ?? null)
+    ) ?? null;
+});
+
+const available = computed(() => {
+    if (!hasVariations.value) return Number(props.product.quantity);
+    if (selectedVariant.value) return Number(selectedVariant.value.quantity);
+    return stockFor(selectedColourId.value);
+});
+const inStock = computed(() => available.value > 0);
+
+const chooseColour = (colour) => {
+    selectedColourId.value = colour.id;
+    // Keep the address shareable: ?colour=lilac
+    const url = new URL(window.location.href);
+    url.searchParams.set("colour", slug(colour.name));
+    window.history.replaceState(window.history.state, "", url);
 };
 
-const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-LS', {
-        style: 'currency',
-        currency: 'LSL',
-        minimumFractionDigits: 0
-    }).format(price);
+const add = () => {
+    if (hasVariations.value && !selectedVariant.value) {
+        sizeError.value = true;
+        return;
+    }
+    addToCart(props.product, selectedVariant.value ? { variant_id: selectedVariant.value.id } : {});
 };
+watch(selectedSize, () => (sizeError.value = false));
+
+// ---- Gallery: the selected colour's photo leads, then the product's own photos ----
+const images = computed(() => {
+    const list = props.product.product_images.map((image) => image.image);
+    const colourImage = selectedColour.value?.image;
+    return colourImage ? [colourImage, ...list.filter((image) => image !== colourImage)] : list;
+});
+const selectedIndex = ref(0);
+watch(selectedColourId, () => (selectedIndex.value = 0));
+const selectedImage = computed(() => images.value[selectedIndex.value] ?? images.value[0]);
 </script>
 
 <template>
-    <UserLayout>
-        <div class="bg-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <!-- Breadcrumb -->
-                <nav class="flex mb-8" aria-label="Breadcrumb">
-                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                        <li class="inline-flex items-center">
-                            <Link :href="route('home')" class="text-gray-700 hover:text-amber-600">
-                                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
-                                </svg>
-                                Home
-                            </Link>
-                        </li>
-                        <li>
-                            <div class="flex items-center">
-                                <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-                                </svg>
-                                <span class="text-gray-500 ml-1 md:ml-2">Product Details</span>
-                            </div>
-                        </li>
-                    </ol>
-                </nav>
+    <Head :title="product.title" />
+    <UserLayout bare>
+        <section class="container-site pt-32 sm:pt-40 grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-20 items-start">
+            <!-- Gallery -->
+            <div class="lg:sticky lg:top-28 space-y-4">
+                <div class="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-panel">
+                    <img
+                        v-if="selectedImage"
+                        :key="selectedImage"
+                        :src="`/${selectedImage}`"
+                        :alt="`${product.title}${selectedColour ? ' in ' + selectedColour.name : ''}`"
+                        class="h-full w-full object-cover animate-[fadeIn_0.3s_ease-out]"
+                    />
+                    <img v-else src="/product_images/No_Image_Available.jpg" :alt="product.title" class="h-full w-full object-cover" />
+                    <span v-if="images.length > 1" class="absolute bottom-4 right-4 rounded-full bg-white/90 px-3 py-1.5 text-xs tracking-[0.15em]">
+                        {{ String(selectedIndex + 1).padStart(2, '0') }} / {{ String(images.length).padStart(2, '0') }}
+                    </span>
+                </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <!-- Product Images -->
-                    <div class="space-y-4">
-                        <div class="aspect-square overflow-hidden rounded-lg bg-gray-100">
-                            <img
-                                v-if="product.product_images.length > 0"
-                                :src="`/${product.product_images[0].image}`"
-                                :alt="product.title"
-                                class="h-full w-full object-cover"
-                            />
-                            <img
-                                v-else
-                                src="/product_images/No_Image_Available.jpg"
-                                :alt="product.title"
-                                class="h-full w-full object-cover"
-                            />
-                        </div>
-                        
-                        <!-- Thumbnail Gallery -->
-                        <div v-if="product.product_images.length > 1" class="grid grid-cols-4 gap-2">
-                            <div
-                                v-for="(image, index) in product.product_images"
-                                :key="index"
-                                class="aspect-square overflow-hidden rounded-lg bg-gray-100 cursor-pointer hover:opacity-75 transition-opacity"
-                            >
-                                <img
-                                    :src="`/${image.image}`"
-                                    :alt="`${product.title} - Image ${index + 1}`"
-                                    class="h-full w-full object-cover"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product Details -->
-                    <div class="space-y-6">
-                        <div>
-                            <h1 class="text-3xl font-bold text-gray-900">{{ product.title }}</h1>
-                            <div class="mt-2 flex items-center space-x-4">
-                                <span v-if="product.brand" class="text-sm text-gray-600">Brand: {{ product.brand.name }}</span>
-                                <span v-if="product.category" class="text-sm text-gray-600">Category: {{ product.category.name }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Price -->
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="text-3xl font-bold text-gray-900">{{ formatPrice(product.price) }}</span>
-                                <div class="mt-1">
-                                    <span v-if="product.quantity > 0" class="text-sm text-green-600 bg-green-100 px-3 py-1 rounded-full">
-                                        In Stock ({{ product.quantity }} available)
-                                    </span>
-                                    <span v-else class="text-sm text-red-600 bg-red-100 px-3 py-1 rounded-full">
-                                        Out of Stock
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Description -->
-                        <div>
-                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Description</h3>
-                            <p class="text-gray-600 leading-relaxed">
-                                {{ product.description || 'No description available for this product.' }}
-                            </p>
-                        </div>
-
-                        <!-- Add to Cart Button -->
-                        <div class="space-y-4">
-                            <button
-                                @click="addToCart(product)"
-                                :disabled="product.quantity === 0"
-                                class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 px-6 rounded-lg font-semibold text-lg transition-colors duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-3"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                                </svg>
-                                Add to Cart
-                            </button>
-                            
-                            <div class="flex gap-3">
-                                <Link
-                                    :href="route('home')"
-                                    class="flex-1 border border-gray-300 text-gray-700 hover:bg-gray-50 py-2 px-4 rounded-lg font-medium transition-colors duration-200 text-center"
-                                >
-                                    Continue Shopping
-                                </Link>
-                                <Link
-                                    :href="route('cart.view')"
-                                    class="flex-1 bg-gray-800 hover:bg-gray-900 text-white py-2 px-4 rounded-lg font-medium transition-colors duration-200 text-center"
-                                >
-                                    View Cart
-                                </Link>
-                            </div>
-                        </div>
-
-                        <!-- Product Features -->
-                        <div class="border-t pt-6">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Product Features</h3>
-                            <ul class="space-y-2">
-                                <li class="flex items-center text-gray-600">
-                                    <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                    </svg>
-                                    Premium Quality Materials
-                                </li>
-                                <li class="flex items-center text-gray-600">
-                                    <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                    </svg>
-                                    5-Year Warranty
-                                </li>
-                                <li class="flex items-center text-gray-600">
-                                    <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                    </svg>
-                                    Free Shipping
-                                </li>
-                                <li class="flex items-center text-gray-600">
-                                    <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                    </svg>
-                                    30-Day Return Policy
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
+                <div v-if="images.length > 1" class="flex gap-3 overflow-x-auto pb-1">
+                    <button
+                        v-for="(image, index) in images"
+                        :key="image"
+                        type="button"
+                        data-cursor=""
+                        @click="selectedIndex = index"
+                        :aria-label="`Show image ${index + 1} of ${images.length}`"
+                        :aria-pressed="selectedIndex === index"
+                        class="h-24 w-20 flex-none overflow-hidden rounded-2xl bg-panel transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                        :class="selectedIndex === index ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-60 hover:opacity-100'"
+                    >
+                        <img :src="`/${image}`" :alt="`${product.title} - Image ${index + 1}`" class="h-full w-full object-cover" />
+                    </button>
                 </div>
             </div>
-        </div>
+
+            <!-- Details -->
+            <div class="lg:pt-6" data-reveal>
+                <nav class="flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-smoke mb-10" aria-label="Breadcrumb">
+                    <Link :href="route('products.index')" class="hover:text-ink">Shop</Link>
+                    <span>/</span>
+                    <Link v-if="product.collection" :href="route('collections.show', product.collection.slug)" class="hover:text-ink">{{ product.collection.name }}</Link>
+                </nav>
+
+                <h1 class="font-display font-extrabold uppercase tracking-tighter leading-[0.92] text-[clamp(2.4rem,5vw,4.6rem)]">{{ product.title }}</h1>
+                <p class="mt-6 font-serif italic text-4xl">{{ formatMoney(product.price) }}</p>
+                <p class="mt-3 flex items-center gap-2 text-sm text-gray-600">
+                    <span class="h-2 w-2 rounded-full" :class="inStock ? 'bg-emerald-500' : 'bg-gray-400'"></span>
+                    <template v-if="inStock">In stock · {{ available }} available</template>
+                    <template v-else>Sold out{{ selectedVariant || selectedColour ? ' in this option' : '' }}</template>
+                </p>
+
+                <!-- Colour -->
+                <div v-if="colours.length" class="mt-10">
+                    <p class="text-xs tracking-[0.15em] uppercase text-smoke">
+                        Colour <span class="ml-2 normal-case tracking-normal text-sm text-ink">{{ selectedColour?.name }}</span>
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-3" role="radiogroup" aria-label="Colour">
+                        <button
+                            v-for="colour in colours"
+                            :key="colour.id"
+                            type="button"
+                            role="radio"
+                            data-cursor=""
+                            :aria-checked="colour.id === selectedColourId"
+                            :aria-label="`${colour.name}${stockFor(colour.id) > 0 ? '' : ', sold out'}`"
+                            :title="stockFor(colour.id) > 0 ? colour.name : `${colour.name} (sold out)`"
+                            class="relative h-16 w-16 overflow-hidden rounded-full bg-panel transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                            :class="[
+                                colour.id === selectedColourId ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'hover:scale-105',
+                                stockFor(colour.id) > 0 ? '' : 'opacity-40',
+                            ]"
+                            @click="chooseColour(colour)"
+                        >
+                            <img v-if="colour.image" :src="`/${colour.image}`" alt="" class="h-full w-full object-cover object-top scale-[1.6] origin-top" />
+                            <span v-else class="flex h-full w-full items-center justify-center text-[10px] uppercase">{{ colour.name.slice(0, 2) }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Size -->
+                <div v-if="sizes.length" class="mt-8">
+                    <p class="text-xs tracking-[0.15em] uppercase" :class="sizeError ? 'text-red-600' : 'text-smoke'">
+                        {{ sizeError ? 'Please choose a size' : 'Size' }}
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Size">
+                        <button
+                            v-for="size in sizes"
+                            :key="size"
+                            type="button"
+                            role="radio"
+                            data-cursor=""
+                            :aria-checked="selectedSize === size"
+                            :disabled="stockFor(selectedColourId, size) === 0"
+                            :aria-label="`${size}${stockFor(selectedColourId, size) === 0 ? ', sold out' : ''}`"
+                            class="min-w-[3.5rem] rounded-full px-4 py-2.5 text-sm transition disabled:cursor-not-allowed disabled:line-through disabled:opacity-35"
+                            :class="selectedSize === size ? 'bg-ink text-paper' : 'ring-1 ring-black/20 hover:ring-ink'"
+                            @click="selectedSize = size"
+                        >
+                            {{ size }}
+                        </button>
+                    </div>
+                </div>
+
+                <p class="mt-10 text-lg font-light leading-relaxed text-gray-700 max-w-xl">
+                    {{ product.description || 'Handcrafted by Bold Couture in Maseru.' }}
+                </p>
+
+                <div class="mt-10 grid sm:grid-cols-2 gap-3 max-w-xl">
+                    <button type="button" class="pill-btn" :disabled="!inStock" data-magnetic @click="add">
+                        {{ inStock ? 'Add to bag' : 'Sold out' }}
+                    </button>
+                    <Link :href="route('cart.view')" class="pill-btn pill-btn--ghost">View bag</Link>
+                </div>
+
+                <dl class="mt-14 border-t border-black/15 max-w-xl text-sm">
+                    <div v-if="product.collection" class="flex justify-between gap-6 border-b border-black/15 py-4">
+                        <dt class="tracking-[0.15em] uppercase text-smoke text-xs">Collection</dt>
+                        <dd>{{ product.collection.name }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-6 border-b border-black/15 py-4">
+                        <dt class="tracking-[0.15em] uppercase text-smoke text-xs">Made</dt>
+                        <dd>By hand in Maseru, Lesotho</dd>
+                    </div>
+                    <div class="flex justify-between gap-6 border-b border-black/15 py-4">
+                        <dt class="tracking-[0.15em] uppercase text-smoke text-xs">Questions</dt>
+                        <dd><Link :href="route('contact')" class="underline underline-offset-4 hover:text-smoke">Get in touch</Link></dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
     </UserLayout>
 </template>

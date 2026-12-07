@@ -1,9 +1,9 @@
 <template>
   <AdminLayout>
-    <div class="p-4 sm:p-6">
+    <div class="">
       <!-- Header -->
       <div class="mb-6">
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Best Seller Details</h1>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">Best Seller Details</h1>
         <p class="text-gray-600 mt-2 text-sm sm:text-base">View detailed sales information for this product.</p>
       </div>
 
@@ -30,7 +30,7 @@
       </nav>
 
       <!-- Product Information -->
-      <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-6">
+      <div class="bg-white p-4 sm:p-6 mb-6 rounded-2xl ring-1 ring-gray-900/5">
         <div class="flex items-start space-x-4">
           <div class="flex-shrink-0">
             <div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center">
@@ -41,7 +41,7 @@
           </div>
           <div class="flex-1">
             <h2 class="text-xl font-semibold text-gray-900">{{ product.title }}</h2>
-            <p class="text-gray-600">{{ product.brand?.name }} • {{ product.category?.name }}</p>
+            <p class="text-gray-600">{{ product.brand?.name }} • {{ product.collection?.name }}</p>
             <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <p class="text-sm font-medium text-gray-500">Price</p>
@@ -65,7 +65,7 @@
       <!-- Statistics Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6">
         <!-- Total Sold -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 border-l-4 border-green-500">
+        <div class="bg-white p-4 sm:p-6 border-l-4 border-green-500 rounded-2xl ring-1 ring-gray-900/5">
           <div class="flex items-center">
             <div class="p-2 sm:p-3 rounded-full bg-green-100 mr-3 sm:mr-4">
               <svg class="w-5 h-5 sm:w-6 sm:h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -80,10 +80,10 @@
         </div>
 
         <!-- Total Revenue -->
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 border-l-4 border-blue-500">
+        <div class="bg-white p-4 sm:p-6 border-l-4 border-blue-500 rounded-2xl ring-1 ring-gray-900/5">
           <div class="flex items-center">
-            <div class="p-2 sm:p-3 rounded-full bg-blue-100 mr-3 sm:mr-4">
-              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="p-2 sm:p-3 rounded-full bg-gray-100 mr-3 sm:mr-4">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
               </svg>
             </div>
@@ -96,7 +96,7 @@
       </div>
 
       <!-- Monthly Sales Chart -->
-      <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-6">
+      <div class="bg-white p-4 sm:p-6 mb-6 rounded-2xl ring-1 ring-gray-900/5">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Monthly Sales Trend (Last 12 Months)</h3>
         <div class="space-y-3">
           <div v-for="(data, index) in monthlySales" :key="index" class="flex items-center">
@@ -104,7 +104,7 @@
             <div class="flex-1 mx-4">
               <div class="w-full bg-gray-200 rounded-full h-2">
                 <div
-                  class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  class="bg-gray-900 h-2 rounded-full transition-all duration-300"
                   :style="{ width: getSalesPercentage(data.sales) + '%' }"
                 ></div>
               </div>
@@ -115,7 +115,7 @@
       </div>
 
       <!-- Recent Sales -->
-      <div class="bg-white rounded-lg shadow-md">
+      <div class="bg-white rounded-2xl ring-1 ring-gray-900/5">
         <div class="px-4 sm:px-6 py-4 border-b border-gray-200">
           <h3 class="text-lg font-semibold text-gray-900">Recent Sales</h3>
         </div>
@@ -168,13 +168,13 @@
       <div class="mt-6 flex justify-end space-x-3">
         <Link
           :href="route('admin.bestsellers.index')"
-          class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900"
         >
           Back to Best Sellers
         </Link>
         <Link
           :href="route('admin.bestsellers.edit', product.id)"
-          class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="px-4 py-2 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-gray-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900"
         >
           Edit Settings
         </Link>

@@ -4,12 +4,12 @@
       <!-- Header -->
       <div class="flex justify-between items-center mb-6">
         <div>
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Orders</h1>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">Orders</h1>
           <p class="text-gray-600 dark:text-gray-400">Manage all orders in the system</p>
         </div>
         <Link
           :href="route('admin.orders.create')"
-          class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
+          class="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-lg flex items-center"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -19,25 +19,25 @@
       </div>
 
       <!-- Flash Messages -->
-      <div v-if="flash.success" class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+      <div v-if="flash.success" class="mb-4 bg-green-100 border border-green-200 text-green-700 px-4 py-3 rounded">
         {{ flash.success }}
       </div>
 
       <!-- Search and Filters -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-6">
+      <div class="bg-white dark:bg-gray-800 p-4 mb-6 rounded-2xl ring-1 ring-gray-900/5">
         <div class="flex flex-col md:flex-row gap-4">
           <div class="flex-1">
             <input
               type="text"
               v-model="search"
               placeholder="Search orders..."
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent dark:bg-gray-700 dark:text-white"
             />
           </div>
           <div>
             <select
               v-model="statusFilter"
-              class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+              class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent dark:bg-gray-700 dark:text-white"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -50,7 +50,7 @@
       </div>
 
       <!-- Orders Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+      <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-2xl ring-1 ring-gray-900/5">
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-700">
@@ -99,7 +99,7 @@
                   <select
                     @change="updateStatus(order.id, $event.target.value)"
                     :value="order.status"
-                    class="text-sm rounded-full px-2 py-1 border-0 focus:ring-2 focus:ring-blue-500"
+                    class="text-sm rounded-full px-2 py-1 border-0 focus:ring-2 focus:ring-gray-900"
                     :class="getStatusClass(order.status)"
                   >
                     <option value="pending" class="bg-yellow-100 text-yellow-800">Pending</option>
@@ -114,13 +114,13 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <Link
                     :href="route('admin.orders.show', order.id)"
-                    class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 mr-3"
+                    class="text-gray-900 hover:text-gray-500 dark:text-blue-400 dark:hover:text-blue-300 mr-3"
                   >
                     View
                   </Link>
                   <Link
                     :href="route('admin.orders.edit', order.id)"
-                    class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 mr-3"
+                    class="text-indigo-600 hover:text-gray-500 dark:text-indigo-400 dark:hover:text-indigo-300 mr-3"
                   >
                     Edit
                   </Link>
@@ -142,14 +142,14 @@
             <Link
               v-if="orders.prev_page_url"
               :href="orders.prev_page_url"
-              class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+              class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
             >
               Previous
             </Link>
             <Link
               v-if="orders.next_page_url"
               :href="orders.next_page_url"
-              class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+              class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
             >
               Next
             </Link>
@@ -167,7 +167,7 @@
               </p>
             </div>
             <div>
-              <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+              <nav class="relative z-0 inline-flex rounded-xl shadow-sm -space-x-px">
                 <template v-for="(link, index) in orders.links" :key="index">
                   <Link
                     v-if="link.url"

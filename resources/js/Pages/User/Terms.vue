@@ -7,17 +7,17 @@ import UserLayout from "./Layouts/UserLayout.vue";
         <div class="max-w-4xl mx-auto">
             <!-- Header -->
             <div class="text-center mb-12">
-                <h1 class="text-4xl font-bold text-gray-900 mb-4">Terms of Service</h1>
+                <h1 class="font-display font-extrabold uppercase tracking-tighter leading-[0.95] text-[clamp(2.2rem,5vw,4rem)] text-gray-900 mb-4">Terms of Service</h1>
                 <p class="text-lg text-gray-600">Please read these terms carefully before using our services</p>
             </div>
 
             <!-- Content -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 space-y-8">
+            <div class="bg-white p-8 space-y-8 rounded-[28px] ring-1 ring-black/5">
                 <!-- Introduction -->
                 <section>
                     <h2 class="text-2xl font-semibold text-gray-900 mb-4">Introduction</h2>
                     <p class="text-gray-600 leading-relaxed">
-                        Welcome to TlaliFurn. These Terms of Service govern your use of our website and services. By accessing or using our services, you agree to be bound by these terms.
+                        Welcome to Bold Couture. These Terms of Service govern your use of our website and services. By accessing or using our services, you agree to be bound by these terms.
                     </p>
                 </section>
 
@@ -25,10 +25,10 @@ import UserLayout from "./Layouts/UserLayout.vue";
                 <section>
                     <h2 class="text-2xl font-semibold text-gray-900 mb-4">Our Services</h2>
                     <p class="text-gray-600 leading-relaxed mb-4">
-                        TlaliFurn provides high-quality furniture and home decor products through our online platform. Our services include:
+                        Bold Couture provides handcrafted fashion accessories and loungewear through our online platform. Our services include:
                     </p>
                     <ul class="text-gray-600 space-y-2 list-disc list-inside">
-                        <li>Online furniture sales and delivery</li>
+                        <li>Online sales and delivery of our handcrafted products</li>
                         <li>Product customization services</li>
                         <li>Customer support and consultation</li>
                         <li>Assembly and installation services</li>
@@ -64,9 +64,9 @@ import UserLayout from "./Layouts/UserLayout.vue";
                 <!-- Shipping and Delivery -->
                 <section>
                     <h2 class="text-2xl font-semibold text-gray-900 mb-4">Shipping and Delivery</h2>
-                    <div class="bg-blue-50 rounded-lg p-4 mb-4">
-                        <h3 class="font-medium text-blue-900 mb-2">Delivery Areas</h3>
-                        <p class="text-blue-800 text-sm">
+                    <div class="bg-panel rounded-2xl p-4 mb-4">
+                        <h3 class="font-medium text-ink mb-2">Delivery Areas</h3>
+                        <p class="text-ink text-sm">
                             We currently deliver to all areas within Lesotho. Delivery times and fees vary based on location and order size.
                         </p>
                     </div>
@@ -104,11 +104,11 @@ import UserLayout from "./Layouts/UserLayout.vue";
                         All our products come with a manufacturer's warranty. Warranty terms vary by product and manufacturer:
                     </p>
                     <div class="grid md:grid-cols-2 gap-4">
-                        <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="bg-gray-50 rounded-2xl p-4">
                             <h3 class="font-medium text-gray-900 mb-2">Structural Warranty</h3>
                             <p class="text-gray-600 text-sm">1-5 years on frames and structural components</p>
                         </div>
-                        <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="bg-gray-50 rounded-2xl p-4">
                             <h3 class="font-medium text-gray-900 mb-2">Upholstery Warranty</h3>
                             <p class="text-gray-600 text-sm">1-2 years on fabrics and cushioning</p>
                         </div>
@@ -119,7 +119,7 @@ import UserLayout from "./Layouts/UserLayout.vue";
                 <section>
                     <h2 class="text-2xl font-semibold text-gray-900 mb-4">Limitation of Liability</h2>
                     <p class="text-gray-600 leading-relaxed">
-                        TlaliFurn shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of our products or services, including but not limited to loss of profits, data, or other intangible losses.
+                        Bold Couture shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of our products or services, including but not limited to loss of profits, data, or other intangible losses.
                     </p>
                 </section>
 
@@ -137,10 +137,10 @@ import UserLayout from "./Layouts/UserLayout.vue";
                     <p class="text-gray-600 leading-relaxed">
                         If you have any questions about these Terms of Service, please contact us:
                     </p>
-                    <div class="mt-4 bg-amber-50 rounded-lg p-4">
-                        <p class="text-amber-900">
-                            <strong>Email:</strong> terms@tlalifurn.com<br>
-                            <strong>Phone:</strong> +266 5888 5888<br>
+                    <div class="mt-4 bg-brand-50 rounded-2xl p-4">
+                        <p class="text-brand-900">
+                            <strong>Email:</strong> info@boldcouture.co.ls<br>
+                            <strong>Phone:</strong> +266 59818064<br>
                             <strong>Address:</strong> Maseru, Lesotho
                         </p>
                     </div>

@@ -158,8 +158,9 @@ class PaymentController extends Controller
 
                 // Decrease product stock
                 foreach ($order->items as $item) {
-                    $product = $item->product;
-                    $product->decrement('quantity', $item->quantity);
+                    $item->product?->decrement('quantity', $item->quantity);
+                    // Products with colours/sizes also track stock per variation
+                    $item->variant?->decrement('quantity', $item->quantity);
                 }
 
                 Log::info('Order marked as paid', [

@@ -12,17 +12,17 @@ defineProps({
 
 <template>
     <UserLayout>
-        <div class="min-h-screen bg-gray-50 py-8">
+        <div class="py-8">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <!-- Header -->
                 <div class="mb-8">
-                    <h1 class="text-3xl font-bold text-gray-900">My Orders</h1>
+                    <h1 class="font-display font-extrabold uppercase tracking-tighter leading-[0.95] text-[clamp(2.2rem,5vw,4rem)] text-gray-900">My Orders</h1>
                     <p class="mt-2 text-gray-600">View and track your order history</p>
                 </div>
 
                 <!-- Orders List -->
                 <div v-if="orders.data.length > 0" class="space-y-6">
-                    <div v-for="order in orders.data" :key="order.id" class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+                    <div v-for="order in orders.data" :key="order.id" class="bg-white overflow-hidden rounded-[28px] ring-1 ring-black/5">
                         <!-- Order Header -->
                         <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
                             <div class="flex items-center justify-between">
@@ -51,15 +51,15 @@ defineProps({
                                 <div class="flex items-center space-x-4">
                                     <div v-for="item in (order.orderItems || []).slice(0, 3)" :key="item.id" class="flex-shrink-0">
                                         <img :src="`/product_images/${item.product.image}`" 
-                                             :alt="item.product.name"
-                                             class="w-12 h-12 rounded-lg object-cover">
+                                             :alt="item.product.title"
+                                             class="w-12 h-12 rounded-2xl object-cover">
                                     </div>
                                     <div v-if="(order.orderItems || []).length > 3" class="text-sm text-gray-500">
                                         +{{ (order.orderItems || []).length - 3 }} more items
                                     </div>
                                 </div>
                                 <Link :href="route('orders.show', order.id)" 
-                                      class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-amber-700 bg-amber-100 hover:bg-amber-200 transition-colors">
+                                      class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-full text-brand-700 bg-brand-100 hover:bg-brand-200 transition-colors">
                                     View Details
                                 </Link>
                             </div>
@@ -80,9 +80,9 @@ defineProps({
                             <Link v-if="link.url" 
                                   :href="link.url" 
                                   v-html="link.label"
-                                  class="px-3 py-2 text-sm rounded-md border"
+                                  class="px-3 py-2 text-sm rounded-full border"
                                   :class="{
-                                      'bg-amber-600 text-white border-amber-600': link.active,
+                                      'bg-brand-600 text-white border-brand-600': link.active,
                                       'bg-white text-gray-700 border-gray-300 hover:bg-gray-50': !link.active
                                   }">
                             </Link>
@@ -102,7 +102,7 @@ defineProps({
                     <h3 class="mt-2 text-lg font-medium text-gray-900">No orders yet</h3>
                     <p class="mt-1 text-gray-500">You haven't placed any orders yet.</p>
                     <div class="mt-6">
-                        <Link :href="route('home')" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700 transition-colors">
+                        <Link :href="route('home')" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium text-white transition-colors bg-ink hover:bg-black rounded-full focus:ring-ink">
                             Start Shopping
                         </Link>
                     </div>

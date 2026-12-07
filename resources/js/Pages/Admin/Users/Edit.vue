@@ -4,12 +4,12 @@
       <!-- Header -->
       <div class="flex justify-between items-center mb-6">
         <div>
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit User</h1>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">Edit User</h1>
           <p class="text-gray-600 dark:text-gray-400">Update user information</p>
         </div>
         <Link
           :href="route('admin.users.index')"
-          class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center"
+          class="bg-gray-900/40 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -19,7 +19,7 @@
       </div>
 
       <!-- Form -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl ring-1 ring-gray-900/5">
         <form @submit.prevent="submit" class="p-6">
           <div class="grid grid-cols-1 gap-6">
             <!-- Name -->
@@ -31,7 +31,7 @@
                 type="text"
                 id="name"
                 v-model="form.name"
-                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent dark:bg-gray-700 dark:text-white"
                 :class="{ 'border-red-500': errors.name }"
                 placeholder="Enter user name"
               />
@@ -47,7 +47,7 @@
                 type="email"
                 id="email"
                 v-model="form.email"
-                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent dark:bg-gray-700 dark:text-white"
                 :class="{ 'border-red-500': errors.email }"
                 placeholder="Enter user email"
               />
@@ -63,7 +63,7 @@
                 type="password"
                 id="password"
                 v-model="form.password"
-                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent dark:bg-gray-700 dark:text-white"
                 :class="{ 'border-red-500': errors.password }"
                 placeholder="Enter new password"
               />
@@ -79,7 +79,7 @@
                 type="password"
                 id="password_confirmation"
                 v-model="form.password_confirmation"
-                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent dark:bg-gray-700 dark:text-white"
                 :class="{ 'border-red-500': errors.password_confirmation }"
                 placeholder="Confirm new password"
               />
@@ -92,7 +92,7 @@
                 <input
                   type="checkbox"
                   v-model="form.is_admin"
-                  class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600"
+                  class="rounded border-gray-300 text-gray-900 shadow-sm focus:border-gray-900 focus:ring focus:ring-gray-300 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600"
                 />
                 <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Make this user an admin</span>
               </label>
@@ -110,7 +110,7 @@
             <button
               type="submit"
               :disabled="form.processing"
-              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              class="px-4 py-2 bg-gray-900 hover:bg-black text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span v-if="form.processing">Updating...</span>
               <span v-else>Update User</span>

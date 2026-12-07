@@ -10,7 +10,7 @@ class AdminAuthController extends Controller
 {
     public function showloginform()
     {
-        return inertia('Admin.Auth.login');
+        return inertia('Admin/Auth/Login');
     }
 
     public function login(Request $request)

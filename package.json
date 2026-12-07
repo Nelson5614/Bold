@@ -21,6 +21,7 @@
     "dependencies": {
         "element-plus": "^2.8.2",
         "flowbite": "^2.5.1",
+        "gsap": "3.12.5",
         "vue-sweetalert2": "^5.0.11"
     }
 }

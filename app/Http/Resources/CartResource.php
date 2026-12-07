@@ -16,12 +16,10 @@ class CartResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        [$products, $cartItems] = $this->resource;
+        // The resource is Cart::lines(); only the count and total are needed by every page
         return [
             'count' => Cart::getCount(),
-            'total' => $products->reduce(fn (?float $carry, Product $product) => $carry + $product->price * $cartItems[$product->id]['quantity']),
-            'items' => $cartItems,
-            'products' => ProductResource::collection($products),
+            'total' => Cart::total($this->resource),
         ];
 
     }

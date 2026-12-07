@@ -1,28 +1,33 @@
 <template>
-    <!--header-->
-    <Header />
-    <!--main content-->
-    <div class="bg-white pt-16">
-        <div
-            class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8"
-        >
-            <slot></slot>
-        </div>
+    <div ref="root" class="site">
+        <div class="site-header-bar" aria-hidden="true"></div>
+        <SiteHeader />
+        <main class="site-main">
+            <!-- Rebuilt pages manage their own full-bleed layout; others get a padded container -->
+            <slot v-if="bare"></slot>
+            <div v-else class="container-site pt-32 sm:pt-40">
+                <slot></slot>
+            </div>
+        </main>
+        <SiteFooter />
     </div>
-    <!--footer-->
-    <Footer />
 </template>
 
 <script setup>
-import Header from './Header.vue';
-import Footer from './Footer.vue';
-import { onMounted } from "vue";
-import { Modal } from "flowbite";
+import { onMounted, onUnmounted, ref } from "vue";
+import SiteHeader from "@/Components/Couture/SiteHeader.vue";
+import SiteFooter from "@/Components/Couture/SiteFooter.vue";
+import { initSite } from "@/couture";
 
-onMounted(() => {
-    initFlowbite();
+defineProps({
+    bare: { type: Boolean, default: false },
 });
 
+const root = ref(null);
+let cleanup = () => {};
 
-
+onMounted(() => {
+    cleanup = initSite(root.value);
+});
+onUnmounted(() => cleanup());
 </script>

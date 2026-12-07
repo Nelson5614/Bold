@@ -11,19 +11,23 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminBrandController;
 use App\Http\Controllers\Admin\AdminProductController;
-use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminBestSellerController;
 use App\Http\Controllers\Admin\AdminCollectionController;
+use App\Http\Controllers\Admin\AdminProductVariationController;
 use App\Http\Controllers\PaymentController;
 
 //user routes
 
-Route::get('/', [UserController::class, 'index'])->name('home');
+// Blade (non-Inertia) pages: force a full page load when reached from an Inertia <Link>
+Route::middleware(\App\Http\Middleware\FullPageVisit::class)->group(function () {
+    Route::get('/', [UserController::class, 'index'])->name('home');
+    Route::get('/about', [UserController::class, 'about'])->name('about');
+});
 Route::get('/products', [UserController::class, 'products'])->name('products.index');
-Route::get('/products/{id}', [UserController::class, 'show'])->name('products.show');
-Route::get('/categories/{slug}', [UserController::class, 'category'])->name('categories.show');
+// Products are addressed by their random public code, never the database id
+Route::get('/products/{product:public_id}', [UserController::class, 'show'])->name('products.show');
 Route::get('/collections/{slug}', [UserController::class, 'collection'])->name('collections.show');
 
 // Static pages
@@ -99,8 +103,10 @@ Route::group(['prefix' => 'admin',], function () {
 Route::prefix('admin')->middleware(['auth','admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'index'])->name('admin.index');
     Route::resource('brands', AdminBrandController::class)->names('admin.brands');
-    Route::resource('categories', AdminCategoryController::class)->names('admin.categories');
     Route::resource('products', AdminProductController::class)->names('admin.products');
+    // Colours, sizes and stock per colour + size
+    Route::get('/products/{product}/variations', [AdminProductVariationController::class, 'edit'])->name('admin.products.variations.edit');
+    Route::post('/products/{product}/variations', [AdminProductVariationController::class, 'update'])->name('admin.products.variations.update');
     Route::delete('/products/image/{id}',[AdminProductController::class,'deleteImage'])->name('admin.products.image.delete');
     Route::resource('users', AdminUserController::class)->names('admin.users');
     Route::resource('orders', AdminOrderController::class)->names('admin.orders');

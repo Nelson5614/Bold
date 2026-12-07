@@ -1,5 +1,7 @@
 <script setup>
+import { formatMoney } from "@/Components/Couture/money";
 import UserLayout from "./Layouts/UserLayout.vue";
+import PageIntro from "@/Components/Couture/PageIntro.vue";
 import { Link, usePage } from "@inertiajs/vue3";
 import { defineProps } from "vue";
 import {router} from "@inertiajs/vue3";
@@ -23,7 +25,8 @@ const removeFromCart = (cartItem) => {
         confirmButtonText: 'Yes, remove it!'
     }).then((result) => {
         if (result.isConfirmed) {
-            router.delete(route('cart.destroy', cartItem.product_id), {
+            // variant_id says which colour/size line to remove
+            router.delete(route('cart.destroy', { product: cartItem.product_id, variant_id: cartItem.variant_id ?? undefined }), {
                 onSuccess: () => {
                     Swal.fire({
                         toast: true,
@@ -44,7 +47,8 @@ const updateQuantity = (cartItem, newQuantity) => {
     if (newQuantity < 1) return;
     
     router.patch(route('cart.update', cartItem.product_id), {
-        quantity: newQuantity
+        quantity: newQuantity,
+        variant_id: cartItem.variant_id,
     }, {
         onSuccess: () => {
             Swal.fire({
@@ -60,13 +64,7 @@ const updateQuantity = (cartItem, newQuantity) => {
     });
 };
 
-const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-LS', {
-        style: 'currency',
-        currency: 'LSL',
-        minimumFractionDigits: 0
-    }).format(price);
-};
+const formatPrice = (price) => formatMoney(price);
 
 const calculateSubtotal = () => {
     return props.cartItems.reduce((total, item) => {
@@ -80,37 +78,29 @@ const calculateTotal = () => {
 </script>
 
 <template>
-    <UserLayout>
-        <!-- Hero Section -->
-        <div class="bg-gradient-to-r from-amber-600 to-amber-700 text-white py-12">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center">
-                    <h1 class="text-3xl sm:text-4xl font-bold mb-4">Shopping Cart</h1>
-                    <p class="text-lg sm:text-xl opacity-90">Review your selected items</p>
-                </div>
-            </div>
-        </div>
+    <UserLayout bare>
+        <PageIntro title="Shopping Cart" sub="Review your selected items" />
 
         <!-- Cart Content -->
-        <div class="bg-white py-12">
+        <div class="py-12">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div v-if="props.cartItems && props.cartItems.length > 0" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <!-- Cart Items -->
                     <div class="lg:col-span-2">
-                        <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="bg-white rounded-[28px] ring-1 ring-black/5">
                             <div class="px-6 py-4 border-b border-gray-200">
                                 <h2 class="text-lg font-semibold text-gray-900">Cart Items ({{ props.cartItems.length }})</h2>
                             </div>
                             
                             <div class="divide-y divide-gray-200">
-                                <div v-for="item in props.cartItems" :key="item.id" class="p-6">
+                                <div v-for="item in props.cartItems" :key="item.key" class="p-6">
                                     <div class="flex items-center space-x-4">
                                         <!-- Product Image -->
-                                        <div class="flex-shrink-0 w-20 h-20 bg-gray-100 rounded-lg overflow-hidden">
-                                            <Link :href="route('products.show', item.product.id)">
+                                        <div class="flex-shrink-0 w-20 h-20 bg-gray-100 rounded-2xl overflow-hidden">
+                                            <Link :href="route('products.show', item.product.public_id)">
                                                 <img
-                                                    v-if="item.product.product_images && item.product.product_images.length > 0"
-                                                    :src="`/${item.product.product_images[0].image}`"
+                                                    v-if="item.image"
+                                                    :src="`/${item.image}`"
                                                     :alt="item.product.title"
                                                     class="w-full h-full object-cover"
                                                 />
@@ -126,18 +116,18 @@ const calculateTotal = () => {
                                         <!-- Product Details -->
                                         <div class="flex-1">
                                             <h3 class="text-lg font-semibold text-gray-900">
-                                                <Link :href="route('products.show', item.product.id)" class="hover:text-amber-600">
+                                                <Link :href="route('products.show', item.product.public_id)" class="hover:text-brand-600">
                                                     {{ item.product.title }}
                                                 </Link>
                                             </h3>
-                                            <p v-if="item.product.brand" class="text-sm text-gray-600">{{ item.product.brand.name }}</p>
-                                            <p class="text-lg font-bold text-amber-600 mt-1">{{ formatPrice(item.product.price) }}</p>
+                                            <p v-if="item.label" class="text-sm text-gray-600">{{ item.label }}</p>
+                                            <p class="text-lg font-bold text-brand-600 mt-1">{{ formatPrice(item.product.price) }}</p>
                                         </div>
 
                                         <!-- Quantity and Actions -->
                                         <div class="flex items-center space-x-3">
                                             <!-- Quantity Selector -->
-                                            <div class="flex items-center border border-gray-300 rounded-lg">
+                                            <div class="flex items-center border border-gray-300 rounded-2xl">
                                                 <button
                                                     @click="updateQuantity(item, item.quantity - 1)"
                                                     :disabled="item.quantity <= 1"
@@ -148,7 +138,7 @@ const calculateTotal = () => {
                                                 <span class="px-3 py-1 text-center min-w-[3rem]">{{ item.quantity }}</span>
                                                 <button
                                                     @click="updateQuantity(item, item.quantity + 1)"
-                                                    :disabled="item.quantity >= item.product.quantity"
+                                                    :disabled="item.quantity >= item.stock"
                                                     class="px-3 py-1 text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
                                                 >
                                                     +
@@ -180,7 +170,7 @@ const calculateTotal = () => {
 
                     <!-- Order Summary -->
                     <div class="lg:col-span-1">
-                        <div class="bg-white rounded-lg shadow-sm border border-gray-200 sticky top-8">
+                        <div class="bg-white sticky top-8 rounded-[28px] ring-1 ring-black/5">
                             <div class="px-6 py-4 border-b border-gray-200">
                                 <h2 class="text-lg font-semibold text-gray-900">Order Summary</h2>
                             </div>
@@ -208,7 +198,7 @@ const calculateTotal = () => {
                                 <div class="border-t pt-4">
                                     <div class="flex justify-between text-lg font-semibold text-gray-900">
                                         <span>Total</span>
-                                        <span class="text-amber-600">{{ formatPrice(calculateTotal()) }}</span>
+                                        <span class="text-brand-600">{{ formatPrice(calculateTotal()) }}</span>
                                     </div>
                                 </div>
 
@@ -216,21 +206,21 @@ const calculateTotal = () => {
                                 <div class="space-y-3 mt-6">
                                     <Link
                                         :href="route('home')"
-                                        class="w-full border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 px-4 rounded-lg font-medium transition-colors duration-200 text-center"
+                                        class="w-full border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 px-4 rounded-full font-medium transition-colors duration-200 text-center"
                                     >
                                         Continue Shopping
                                     </Link>
                                     
                                     <Link
                                         :href="route('checkout.index')"
-                                        class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 px-4 rounded-lg font-semibold transition-colors duration-200 text-center block"
+                                        class="w-full text-white py-3 px-4 font-semibold transition-colors duration-200 text-center block bg-ink hover:bg-black rounded-full focus:ring-ink"
                                     >
                                         Proceed to Checkout
                                     </Link>
                                 </div>
 
                                 <!-- Shipping Address -->
-                                <div v-if="props.userAddress" class="mt-6 p-4 bg-gray-50 rounded-lg">
+                                <div v-if="props.userAddress" class="mt-6 p-4 bg-gray-50 rounded-2xl">
                                     <h3 class="text-sm font-semibold text-gray-900 mb-2">Shipping Address</h3>
                                     <p class="text-sm text-gray-600">
                                         {{ props.userAddress.address }}<br>
@@ -253,7 +243,7 @@ const calculateTotal = () => {
                     <div class="mt-6">
                         <Link
                             :href="route('products.index')"
-                            class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700"
+                            class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium text-white bg-ink hover:bg-black rounded-full focus:ring-ink"
                         >
                             Start Shopping
                         </Link>

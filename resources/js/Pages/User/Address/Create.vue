@@ -1,5 +1,6 @@
 <script setup>
 import UserLayout from "../Layouts/UserLayout.vue";
+import PageIntro from "@/Components/Couture/PageIntro.vue";
 import { Link, useForm } from "@inertiajs/vue3";
 import { router } from "@inertiajs/vue3";
 
@@ -29,21 +30,13 @@ const goBack = () => {
 </script>
 
 <template>
-    <UserLayout>
-        <!-- Hero Section -->
-        <div class="bg-gradient-to-r from-amber-600 to-amber-700 text-white py-12">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center">
-                    <h1 class="text-3xl sm:text-4xl font-bold mb-4">Add New Address</h1>
-                    <p class="text-lg sm:text-xl opacity-90">Enter your shipping address details</p>
-                </div>
-            </div>
-        </div>
+    <UserLayout bare>
+        <PageIntro title="Add New Address" sub="Enter your shipping address details" />
 
         <!-- Address Form -->
-        <div class="bg-white py-12">
+        <div class="py-12">
             <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                <div class="bg-white rounded-[28px] ring-1 ring-black/5">
                     <div class="px-6 py-4 border-b border-gray-200">
                         <h2 class="text-lg font-semibold text-gray-900">Address Information</h2>
                     </div>
@@ -57,7 +50,7 @@ const goBack = () => {
                             <select
                                 id="type"
                                 v-model="form.type"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                                class="field"
                                 :class="{ 'border-red-500': form.errors.type }"
                             >
                                 <option value="home">Home</option>
@@ -78,7 +71,7 @@ const goBack = () => {
                                 type="text"
                                 id="address"
                                 v-model="form.address"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                                class="field"
                                 placeholder="123 Main Street"
                                 :class="{ 'border-red-500': form.errors.address }"
                             />
@@ -98,7 +91,7 @@ const goBack = () => {
                                     type="text"
                                     id="city"
                                     v-model="form.city"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                                    class="field"
                                     placeholder="Maseru"
                                     :class="{ 'border-red-500': form.errors.city }"
                                 />
@@ -115,7 +108,7 @@ const goBack = () => {
                                 <select
                                     id="district"
                                     v-model="form.district"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                                    class="field"
                                     :class="{ 'border-red-500': form.errors.district }"
                                 >
                                     <option value="">Select District</option>
@@ -147,7 +140,7 @@ const goBack = () => {
                                     type="text"
                                     id="zip"
                                     v-model="form.zip"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                                    class="field"
                                     placeholder="100"
                                     :class="{ 'border-red-500': form.errors.zip }"
                                 />
@@ -164,7 +157,7 @@ const goBack = () => {
                                 <select
                                     id="country"
                                     v-model="form.country"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500"
+                                    class="field"
                                     :class="{ 'border-red-500': form.errors.country }"
                                     disabled
                                 >
@@ -181,7 +174,7 @@ const goBack = () => {
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-3 px-4 rounded-lg font-semibold transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                class="flex-1 text-white py-3 px-4 font-semibold transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed bg-ink hover:bg-black rounded-full focus:ring-ink"
                             >
                                 <span v-if="form.processing">Adding Address...</span>
                                 <span v-else>Add Address</span>
@@ -190,7 +183,7 @@ const goBack = () => {
                             <button
                                 type="button"
                                 @click="goBack"
-                                class="flex-1 border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 px-4 rounded-lg font-medium transition-colors duration-200"
+                                class="flex-1 border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 px-4 rounded-full font-medium transition-colors duration-200"
                             >
                                 Cancel
                             </button>

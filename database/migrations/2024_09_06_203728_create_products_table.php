@@ -2,7 +2,6 @@
 
 use App\Models\User;
 use App\Models\Brand;
-use App\Models\Category;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -27,7 +26,8 @@ return new class extends Migration
             $table->foreignIdFor(User::class, 'updated_by')->nullable();
             $table->foreignIdFor(User::class, 'deleted_by')->nullable();
             $table->foreignIdFor(Brand::class, 'brand_id')->nullable();
-            $table->foreignIdFor(Category::class, 'category_id')->nullable();
+            // Same column foreignIdFor() produced; categories were later removed (see remove_categories migration)
+            $table->unsignedBigInteger('category_id')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

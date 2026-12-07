@@ -1,9 +1,9 @@
 <template>
   <AdminLayout>
-    <div class="p-4 sm:p-6">
+    <div class="">
       <!-- Header -->
       <div class="mb-6">
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Edit Best Seller Settings</h1>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">Edit Best Seller Settings</h1>
         <p class="text-gray-600 mt-2 text-sm sm:text-base">Manage best seller settings for this product.</p>
       </div>
 
@@ -30,7 +30,7 @@
       </nav>
 
       <!-- Product Information -->
-      <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-6">
+      <div class="bg-white p-4 sm:p-6 mb-6 rounded-2xl ring-1 ring-gray-900/5">
         <div class="flex items-start space-x-4">
           <div class="flex-shrink-0">
             <div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center">
@@ -41,7 +41,7 @@
           </div>
           <div class="flex-1">
             <h2 class="text-xl font-semibold text-gray-900">{{ product.title }}</h2>
-            <p class="text-gray-600">{{ product.brand?.name }} • {{ product.category?.name }}</p>
+            <p class="text-gray-600">{{ product.brand?.name }} • {{ product.collection?.name }}</p>
             <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <p class="text-sm font-medium text-gray-500">Price</p>
@@ -57,7 +57,7 @@
       </div>
 
       <!-- Form -->
-      <div class="bg-white rounded-lg shadow-md">
+      <div class="bg-white rounded-2xl ring-1 ring-gray-900/5">
         <form @submit.prevent="submit" class="p-4 sm:p-6">
           <!-- Featured Until -->
           <div class="mb-6">
@@ -70,7 +70,7 @@
               v-model="form.featured_until"
               :min="minDate"
               :class="{ 'border-red-500': errors.featured_until }"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-xl border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm"
             >
             <p class="mt-1 text-sm text-gray-500">Leave empty to feature indefinitely</p>
             <p v-if="errors.featured_until" class="mt-1 text-sm text-red-600">{{ errors.featured_until }}</p>
@@ -88,7 +88,7 @@
               min="1"
               max="100"
               :class="{ 'border-red-500': errors.priority }"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-xl border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm"
               placeholder="Enter priority (1-100)"
             >
             <p class="mt-1 text-sm text-gray-500">Higher numbers appear first in best seller lists</p>
@@ -98,7 +98,7 @@
           <!-- Status Information -->
           <div class="mb-6 p-4 bg-blue-50 rounded-lg">
             <h3 class="text-sm font-medium text-blue-900 mb-2">Current Status</h3>
-            <div class="space-y-2 text-sm text-blue-800">
+            <div class="space-y-2 text-sm text-gray-700">
               <p><strong>Product:</strong> {{ product.title }}</p>
               <p><strong>Current Sales Rank:</strong> This product is automatically ranked based on sales data</p>
               <p><strong>Manual Override:</strong> You can override the automatic ranking using the settings above</p>
@@ -111,7 +111,7 @@
               <button
                 type="button"
                 @click="confirmRemove"
-                class="px-4 py-2 border border-red-300 rounded-md text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                class="px-4 py-2 border border-red-300 rounded-xl text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
               >
                 Remove from Best Sellers
               </button>
@@ -119,14 +119,14 @@
             <div class="flex space-x-3">
               <Link
                 :href="route('admin.bestsellers.show', product.id)"
-                class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 :disabled="form.processing"
-                class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="px-4 py-2 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-gray-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span v-if="form.processing" class="flex items-center">
                   <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
