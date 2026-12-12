@@ -52,12 +52,11 @@
                 <input
                   type="text"
                   id="slug"
-                  :value="generateSlug(form.name)"
+                  :value="product.slug"
                   readonly
                   class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm py-2 px-3 bg-gray-50 sm:text-sm"
-                  placeholder="Auto-generated from name"
                 />
-                <p class="mt-1 text-sm text-gray-500">This will be automatically generated from the product name.</p>
+                <p class="mt-1 text-sm text-gray-500">Stays the same when you rename the product.</p>
               </div>
 
               <!-- Brand -->
@@ -282,14 +281,15 @@ const props = defineProps({
   collections: Array
 });
 
+// Products are stored as title / is_published / instock; this form shows them as name / status
 const form = useForm({
-  name: props.product.name,
+  name: props.product.title,
   description: props.product.description || '',
   brand_id: props.product.brand_id,
   collection_id: props.product.collection_id || '',
   price: props.product.price,
   quantity: props.product.quantity,
-  status: props.product.status,
+  status: !props.product.is_published ? 'inactive' : (props.product.instock ? 'active' : 'out_of_stock'),
   featured: props.product.featured,
   images: [],
 });
@@ -319,7 +319,7 @@ const removeNewImage = (index) => {
 
 const deleteExistingImage = (imageId) => {
   if (confirm('Are you sure you want to delete this image?')) {
-    router.delete(route('admin.products.deleteimage', imageId), {
+    router.delete(route('admin.products.image.delete', imageId), {
       preserveScroll: true,
       onSuccess: () => {
         // Reload the page to update the product images
@@ -329,36 +329,27 @@ const deleteExistingImage = (imageId) => {
   }
 };
 
+// Sends the fields AdminProductController@update reads. The update route is PUT, which a
+// multipart form can't send directly, so it goes as POST with _method=PUT.
 const submit = () => {
-  const formData = new FormData();
-  
-  formData.append('name', form.name);
-  formData.append('description', form.description);
-  formData.append('brand_id', form.brand_id);
-  formData.append('collection_id', form.collection_id);
-  formData.append('price', form.price);
-  formData.append('quantity', form.quantity);
-  formData.append('status', form.status);
-  formData.append('featured', form.featured);
-  
-  form.images.forEach((image, index) => {
-    formData.append(`images[${index}]`, image);
-  });
-  
-  form.post(route('admin.products.update', props.product.id), {
-    data: formData,
-    method: 'POST',
-    preserveScroll: true,
-  });
-};
-
-const generateSlug = (name) => {
-  if (!name) return '';
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .trim();
+  form
+    .transform((data) => ({
+      _method: 'PUT',
+      title: data.name,
+      // Kept as is: the storefront links products by public_id, and the home hero finds the pyjama set by slug
+      slug: props.product.slug,
+      description: data.description,
+      brand_id: data.brand_id ?? '',
+      collection_id: data.collection_id,
+      price: data.price,
+      quantity: data.quantity,
+      is_published: data.status !== 'inactive' ? 1 : 0,
+      instock: data.status === 'active' ? 1 : 0,
+      product_images: data.images,
+    }))
+    .post(route('admin.products.update', props.product.id), {
+      forceFormData: true,
+      preserveScroll: true,
+    });
 };
 </script>

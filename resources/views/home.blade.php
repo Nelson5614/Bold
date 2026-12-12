@@ -6,7 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="Bold Couture – handcrafted satin pyjamas, bonnets, crochet and Seshoeshoe accessories from Maseru, Lesotho.">
     <title>Bold Couture – Dress bold. Live stylish.</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('images/brand/logo.jpg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/brand/apple-touch-icon.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=syne:600,700,800|bodoni-moda:400i,500i|figtree:300,400,500&display=swap" rel="stylesheet" />
@@ -33,6 +34,7 @@
     </div>
 </div>
 
+<div class="site-header-bar" aria-hidden="true"></div>
 @include('partials.site-header')
 
 <main>

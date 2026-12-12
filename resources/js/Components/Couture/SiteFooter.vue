@@ -1,7 +1,11 @@
 <script setup>
 // Mirrors resources/views/partials/site-footer.blade.php
-import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
+import { Link, usePage } from "@inertiajs/vue3";
+import SocialLinks from "./SocialLinks.vue";
 
+const page = usePage();
+const whatsapp = computed(() => page.props.socials?.find((social) => social.key === "whatsapp"));
 const year = new Date().getFullYear();
 </script>
 
@@ -23,7 +27,10 @@ const year = new Date().getFullYear();
             </div>
             <div>
                 <p class="outro-label">Contact</p>
-                <p><a href="mailto:info@boldcouture.co.ls">info@boldcouture.co.ls</a><br><a href="tel:+26659818064">+266 59818064</a></p>
+                <p>
+                    <template v-if="whatsapp"><a :href="whatsapp.url" target="_blank" rel="noopener">WhatsApp {{ whatsapp.handle }}</a><br></template>
+                    <a href="mailto:info@boldcouture.co.ls">info@boldcouture.co.ls</a>
+                </p>
             </div>
             <div>
                 <p class="outro-label">Explore</p>
@@ -38,6 +45,7 @@ const year = new Date().getFullYear();
                 <p><Link :href="route('privacy')">Privacy</Link> · <Link :href="route('terms')">Terms</Link></p>
             </div>
         </div>
+        <SocialLinks />
         <p class="outro-copy">&copy; {{ year }} Bold Couture. Elevating fashion with timeless elegance and bold statements.</p>
     </footer>
 </template>

@@ -116,11 +116,12 @@ class AdminProductController extends Controller
         //dd($request->all());
         $product = Product::find($id);
         $product->title = $request->title;
-        $product->slug = $request->slug;
+        // Keep the slug if none is sent: the home hero finds the pyjama set by it
+        $product->slug = $request->filled('slug') ? $request->slug : $product->slug;
         $product->description = $request->description;
         $product->price = $request->price;
         $product->quantity = $request->quantity;
-        $product->brand_id = $request->brand_id;
+        $product->brand_id = $request->brand_id ?: null;
         $product->collection_id = $request->collection_id;
         $product->is_published = $request->is_published ? 1 : 0;
         $product->instock = $request->instock ? 1 : 0;

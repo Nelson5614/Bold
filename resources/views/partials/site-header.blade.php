@@ -8,17 +8,23 @@
     ];
 @endphp
 
+{{-- Logo sits outside the blended header so it keeps its real colours --}}
+<a href="{{ route('home') }}" class="site-logo-link" aria-label="Bold Couture home">
+    <img src="{{ asset('images/brand/logo-mark.png') }}" alt="" class="site-logo" width="44" height="44" data-magnetic>
+</a>
 <header class="site-header">
-    <a href="{{ route('home') }}" class="site-wordmark" data-magnetic>Bold&nbsp;Couture</a>
+    <a href="{{ route('home') }}" class="site-brand" tabindex="-1" aria-hidden="true">
+        <span class="site-wordmark">Bold&nbsp;Couture</span>
+    </a>
     <nav class="site-nav" aria-label="Main">
         @foreach ($navLinks as $link)
             <a href="{{ route($link['route']) }}" class="nav-desktop" data-magnetic
                @if (request()->routeIs($link['active'])) aria-current="page" @endif>{{ $link['label'] }}</a>
         @endforeach
         @auth
-            <a href="{{ route('orders.index') }}" data-magnetic>Account</a>
+            <a href="{{ route('orders.index') }}" class="nav-account" data-magnetic>Account</a>
         @else
-            <a href="{{ route('login') }}" data-magnetic>Log in</a>
+            <a href="{{ route('login') }}" class="nav-account" data-magnetic>Log in</a>
         @endauth
         <a href="{{ route('cart.view') }}" data-magnetic>Bag ({{ $cartCount }})</a>
         <button type="button" data-menu-toggle aria-controls="site-menu" aria-expanded="false" data-magnetic>
@@ -53,7 +59,7 @@
         </div>
         <div class="site-menu-account">
             <a href="mailto:info@boldcouture.co.ls">info@boldcouture.co.ls</a>
-            <a href="tel:+26659818064">+266 59818064</a>
+            @include('partials.social-links')
         </div>
     </div>
 </div>

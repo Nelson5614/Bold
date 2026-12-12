@@ -16,7 +16,8 @@ use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminBestSellerController;
 use App\Http\Controllers\Admin\AdminCollectionController;
 use App\Http\Controllers\Admin\AdminProductVariationController;
-use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Admin\AdminSocialController;
+use App\Http\Controllers\User\IveriReturnController;
 
 //user routes
 
@@ -67,22 +68,30 @@ Route::prefix('cart')->controller(CartController::class)->group(function () {
 Route::prefix('checkout')->controller(CheckoutController::class)->group(function () {
     Route::get('index', 'index')->name('checkout.index');
     Route::post('process', 'process')->name('checkout.process');
-    Route::get('payment/{order}', 'payment')->name('checkout.payment')->middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']);
-    Route::get('success', 'success')->name('checkout.success');
-    Route::get('cancel', 'cancel')->name('checkout.cancel');
+    Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
+        Route::get('payment/{order}', 'payment')->name('checkout.payment');
+        Route::get('success', 'success')->name('checkout.success');
+        Route::get('failed', 'failed')->name('checkout.failed');
+    });
 });
+
+// iVeri sends the customer back here from its card page; it posts from its own site, so no CSRF token.
+// The browser leaves the session cookie off that cross-site POST, so this route must not start a session:
+// a fresh one would overwrite the customer's cookie and log them out. The GET it redirects to has their session.
+Route::match(['get', 'post'], '/payments/iveri/return/{outcome}', IveriReturnController::class)
+    ->whereIn('outcome', ['success', 'fail', 'trylater', 'error'])
+    ->withoutMiddleware([
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+        \App\Http\Middleware\HandleInertiaRequests::class,
+    ])
+    ->name('payments.iveri.return');
 
 //user orders routes
 Route::prefix('orders')->controller(\App\Http\Controllers\User\OrderController::class)->group(function () {
     Route::get('/', 'index')->name('orders.index');
     Route::get('/{id}', 'show')->name('orders.show');
-});
-
-//payment routes
-Route::prefix('payments')->controller(PaymentController::class)->group(function () {
-    Route::get('methods', 'getPaymentMethods')->name('payments.methods');
-    Route::get('status/{transactionId}', 'checkPaymentStatus')->name('payments.status');
-    Route::post('mpesa/initiate', 'initiateMpesaPayment')->name('payments.mpesa.initiate')->middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']);
 });
 
 //user address routes
@@ -111,6 +120,10 @@ Route::prefix('admin')->middleware(['auth','admin'])->group(function () {
     Route::resource('users', AdminUserController::class)->names('admin.users');
     Route::resource('orders', AdminOrderController::class)->names('admin.orders');
     Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.status.update');
+    Route::post('/orders/{order}/payment/confirm', [AdminOrderController::class, 'confirmPayment'])->name('admin.orders.payment.confirm');
+    Route::post('/orders/{order}/payment/reject', [AdminOrderController::class, 'rejectPayment'])->name('admin.orders.payment.reject');
     Route::resource('bestsellers', AdminBestSellerController::class)->names('admin.bestsellers');
     Route::resource('collections', AdminCollectionController::class)->names('admin.collections');
+    Route::get('/social', [AdminSocialController::class, 'edit'])->name('admin.social.edit');
+    Route::post('/social', [AdminSocialController::class, 'update'])->name('admin.social.update');
 });

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Helpers\Cart;
 use Inertia\Middleware;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use App\Http\Resources\CartResource;
 use Illuminate\Foundation\Application;
@@ -40,6 +41,7 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             'cart' => new CartResource(Cart::lines()),
+            'socials' => fn () => Setting::socials(),
             'flash' =>[
                 'success' => fn() => $request->session()->get('success'),
                 'error' => fn() => $request->session()->get('error'),

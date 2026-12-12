@@ -1,4 +1,5 @@
 {{-- Shared big-letter footer. Mirrors resources/js/Components/Couture/SiteFooter.vue --}}
+@php $whatsapp = \App\Models\Setting::whatsappUrl(); @endphp
 <footer class="site-footer">
     <h2 class="outro-word" data-letters aria-label="Bold Couture">
         <span class="outro-line">Bold</span>
@@ -16,7 +17,12 @@
         </div>
         <div>
             <p class="outro-label">Contact</p>
-            <p><a href="mailto:info@boldcouture.co.ls">info@boldcouture.co.ls</a><br><a href="tel:+26659818064">+266 59818064</a></p>
+            <p>
+                @if ($whatsapp)
+                    <a href="{{ $whatsapp }}" target="_blank" rel="noopener">WhatsApp {{ \App\Models\Setting::whatsappDisplay() }}</a><br>
+                @endif
+                <a href="mailto:info@boldcouture.co.ls">info@boldcouture.co.ls</a>
+            </p>
         </div>
         <div>
             <p class="outro-label">Explore</p>
@@ -27,5 +33,6 @@
             <p><a href="{{ route('privacy') }}">Privacy</a> · <a href="{{ route('terms') }}">Terms</a></p>
         </div>
     </div>
+    @include('partials.social-links')
     <p class="outro-copy">&copy; {{ date('Y') }} Bold Couture. Elevating fashion with timeless elegance and bold statements.</p>
 </footer>

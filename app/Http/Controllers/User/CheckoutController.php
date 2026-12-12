@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Helpers\Cart;
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\UserAddress;
-use App\Models\Product;
-use App\Helpers\Cart;
-use App\Services\MpesaService;
 use App\Models\Payment;
+use App\Models\UserAddress;
+use App\Services\IveriLite;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class CheckoutController extends Controller
@@ -26,162 +27,131 @@ class CheckoutController extends Controller
             return redirect()->route('home')->with('info', 'Your cart is empty');
         }
 
-        $userAddresses = [];
-        if ($user) {
-            $userAddresses = UserAddress::where('user_id', $user->id)->get();
-        }
-
         return Inertia::render('User/Checkout', [
             'cartItems' => $cartItems,
-            'userAddresses' => $userAddresses
+            'userAddresses' => $user ? UserAddress::where('user_id', $user->id)->get() : [],
         ]);
     }
 
+    // Creates the order, then sends the customer on to pay by card with iVeri
     public function process(Request $request)
     {
         $user = $request->user();
-        
-        // Debug logging
-        \Log::info('Checkout process started', [
-            'user_id' => $user ? $user->id : null,
-            'request_data' => $request->all(),
-            'request_method' => $request->method(),
-        ]);
-        
-        // Check if user is authenticated
-        if (!$user) {
-            \Log::warning('Checkout attempted by unauthenticated user');
+        if (! $user) {
             return redirect()->route('login')
                 ->with('error', 'You should login or register before checkout')
                 ->with('intended_url', route('checkout.index'));
         }
-        
-        try {
-            $validated = $request->validate([
-                'user_address_id' => 'required|exists:user_addresses,id',
-                'payment_method' => 'required|string|in:mpesa',
-                'phone_number' => 'required|string',
-            ]);
-            
-            \Log::info('Validation passed', ['validated_data' => $validated]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            \Log::warning('Validation failed', ['errors' => $e->errors()]);
-            return redirect()->back()->withErrors($e->errors())->withInput();
-        }
+
+        $validated = $request->validate([
+            'user_address_id' => ['required', 'exists:user_addresses,id,user_id,' . $user->id],
+        ]);
 
         $lines = Cart::lines();
-
         if ($lines->isEmpty()) {
-            \Log::warning('Empty cart during checkout');
             return redirect()->route('home')->with('error', 'Your cart is empty');
         }
 
-        \Log::info('Cart data loaded', ['lines_count' => $lines->count()]);
-
         try {
-            DB::beginTransaction();
-            \Log::info('Database transaction started');
+            $order = DB::transaction(function () use ($user, $validated, $lines) {
+                // An earlier unpaid checkout is replaced by this one
+                Order::where('created_by', $user->id)->where('status', 'pending_payment')->update(['status' => 'cancelled']);
 
-            // Calculate total amount
-            $totalAmount = Cart::total($lines);
-
-            \Log::info('Total amount calculated', ['total_amount' => $totalAmount]);
-
-            // Create order
-            $order = Order::create([
-                'total' => $totalAmount,
-                'status' => 'pending_payment',
-                'session_id' => session()->getId(),
-                'user_address_id' => $validated['user_address_id'],
-                'created_by' => $user ? $user->id : null,
-                'updated_by' => $user ? $user->id : null,
-            ]);
-            
-            \Log::info('Order created', ['order_id' => $order->id, 'order_data' => $order->toArray()]);
-
-            // Create order items
-            foreach ($lines as $line) {
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $line['product_id'],
-                    'product_variant_id' => $line['variant_id'],
-                    'variant_label' => $line['label'],
-                    'quantity' => $line['quantity'],
-                    'unit_price' => $line['price'],
+                $order = Order::create([
+                    'total' => Cart::total($lines),
+                    'status' => 'pending_payment',
+                    'session_id' => session()->getId(),
+                    'user_address_id' => $validated['user_address_id'],
+                    'created_by' => $user->id,
+                    'updated_by' => $user->id,
                 ]);
-                // Stock is reduced after successful payment (PaymentController)
-            }
 
-            // Clear cart
-            if ($user) {
-                CartItem::where('user_id', $user->id)->delete();
-            } else {
-                Cart::clearCookieCartItems();
-            }
+                foreach ($lines as $line) {
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $line['product_id'],
+                        'product_variant_id' => $line['variant_id'],
+                        'variant_label' => $line['label'],
+                        'quantity' => $line['quantity'],
+                        'unit_price' => $line['price'],
+                    ]);
+                }
 
-            // Create payment record for M-Pesa
-            $payment = Payment::create([
-                'order_id' => $order->id,
-                'transaction_id' => 'MPESA_' . time() . '_' . $order->id,
-                'payment_method' => 'mpesa',
-                'amount' => $totalAmount,
-                'currency' => config('mpesa.currency', 'LSL'),
-                'phone_number' => $validated['phone_number'],
-                'status' => 'pending',
-            ]);
-            
-            \Log::info('Payment created', ['payment_id' => $payment->id, 'payment_data' => $payment->toArray()]);
+                return $order;
+            });
+        } catch (\Throwable $e) {
+            Log::error('Checkout failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
 
-            DB::commit();
-            \Log::info('Database transaction committed');
-
-            // Redirect to payment processing page
-            \Log::info('Redirecting to payment page', ['order_id' => $order->id]);
-            return redirect()->route('checkout.payment', ['order' => $order->id]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            \Log::error('Checkout process failed', [
-                'error_message' => $e->getMessage(),
-                'error_file' => $e->getFile(),
-                'error_line' => $e->getLine(),
-                'error_trace' => $e->getTraceAsString()
-            ]);
             return redirect()->route('checkout.index')->with('error', 'There was an error processing your order. Please try again.');
         }
+
+        // The bag is kept until the payment goes through
+        return redirect()->route('checkout.payment', $order);
     }
 
-    public function success(Request $request)
+    // A new payment attempt each visit: iVeri needs a unique reference per request
+    public function payment(Request $request, Order $order)
     {
-        $orderId = $request->query('order');
-        $order = Order::with(['orderItems.product', 'userAddress'])
-            ->findOrFail($orderId);
+        abort_unless($order->created_by === $request->user()->id, 404);
 
-        return Inertia::render('User/CheckoutSuccess', [
-            'order' => $order
-        ]);
-    }
-
-    public function cancel()
-    {
-        return Inertia::render('User/CheckoutCancel');
-    }
-
-    public function payment(Request $request, $orderId)
-    {
-        $user = $request->user();
-        $order = Order::with(['orderItems.product', 'userAddress', 'payment'])
-            ->where('created_by', $user->id)
-            ->findOrFail($orderId);
-
-        // Check if order is pending payment
         if ($order->status !== 'pending_payment') {
             return redirect()->route('checkout.success', ['order' => $order->id]);
         }
 
+        if (! IveriLite::isConfigured()) {
+            return redirect()->route('checkout.failed', ['order' => $order->id, 'reason' => 'unavailable']);
+        }
+
+        $order->payments()->where('status', 'pending')->update(['status' => 'cancelled', 'cancelled_at' => now()]);
+        $payment = $order->payments()->create([
+            // Ecom_ConsumerOrderID allows 20 characters
+            'transaction_id' => 'BC' . $order->id . '-' . Str::upper(Str::random(8)),
+            'payment_method' => 'iveri',
+            'amount' => $order->total,
+            'currency' => config('iveri.currency') ?: 'LSL',
+            'status' => 'pending',
+        ]);
+
         return Inertia::render('User/CheckoutPayment', [
+            'order' => $order->only('id', 'total'),
+            'gatewayUrl' => config('iveri.gateway_url'),
+            'fields' => app(IveriLite::class)->formFields($order, $payment),
+        ]);
+    }
+
+    public function success(Request $request)
+    {
+        $order = Order::with(['orderItems.product.product_images', 'orderItems.variant.colour', 'userAddress', 'payment'])
+            ->where('created_by', $request->user()->id)
+            ->findOrFail($request->query('order'));
+
+        if (! in_array($order->status, ['awaiting_confirmation', 'paid', 'processing', 'completed'], true)) {
+            return redirect()->route('checkout.failed', ['order' => $order->id]);
+        }
+
+        // Empty the bag once, the first time the customer lands here after paying
+        if ($request->session()->pull('cart_cleared_for') !== $order->id) {
+            CartItem::where('user_id', $request->user()->id)->delete();
+        }
+        $request->session()->put('cart_cleared_for', $order->id);
+
+        return Inertia::render('User/CheckoutSuccess', [
             'order' => $order,
-            'payment' => $order->payment
+        ]);
+    }
+
+    // Declined, network trouble or a form error: the order stays unpaid and can be retried
+    public function failed(Request $request)
+    {
+        $order = Order::with('payment')
+            ->where('created_by', $request->user()->id)
+            ->findOrFail($request->query('order'));
+
+        return Inertia::render('User/CheckoutCancel', [
+            'order' => $order->only('id', 'total', 'status'),
+            'reason' => $request->query('reason', 'declined'),
+            'message' => $order->payment?->status === 'failed' ? $order->payment->error_message : null,
+            'canRetry' => $order->status === 'pending_payment',
         ]);
     }
 }

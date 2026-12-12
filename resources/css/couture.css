@@ -93,8 +93,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    padding: 22px var(--gutter);
+    gap: 16px;
+    padding: 14px var(--gutter);
     color: #fff;
     mix-blend-mode: difference;
     font-family: var(--font-body);
@@ -102,6 +102,29 @@
 /* :where() keeps these at zero specificity so .pill-btn colours always win */
 :where(.site-header) a,
 :where(.site-header) button { color: inherit; text-decoration: none; }
+/* The logo sits outside the blended header so it keeps its real colours on any background.
+   It lines up with the header and, like it, stays in place while scrolling. */
+.site-logo-link {
+    position: fixed;
+    top: 14px;
+    left: var(--gutter);
+    z-index: 101;
+    display: block;
+    border-radius: 50%;
+}
+.site-logo {
+    display: block;
+    width: 44px;
+    height: 44px;
+}
+/* Wordmark beside the logo; it gives way first as the screen narrows */
+.site-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 56px;
+    flex-shrink: 0;
+}
 .site-wordmark {
     display: inline-block;
     font-family: var(--font-display);
@@ -111,7 +134,7 @@
     text-transform: uppercase;
     white-space: nowrap;
 }
-.site-nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 36px); }
+.site-nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 36px); flex-shrink: 0; margin-left: auto; min-height: 44px; }
 .site-nav a,
 .site-nav button {
     display: inline-block;
@@ -122,8 +145,8 @@
 }
 .site-nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; }
 
-/* Frosted bar behind the header on regular pages, so it never collides with content.
-   Not blended, so the header (difference) reads as dark text on it. */
+/* Solid white bar behind the header once the page scrolls, so the header never competes with the
+   content passing under it. Not blended, so the header (difference) reads as black text on it. */
 .site-header-bar {
     position: fixed;
     top: 0;
@@ -131,22 +154,29 @@
     right: 0;
     height: 72px;
     z-index: 99;
-    background: rgba(245, 245, 245, 0.82);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 1px 0 rgba(17, 17, 17, 0.06);
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(17, 17, 17, 0.08);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s, transform 0.5s var(--ease-out);
+    transition: opacity 0.3s;
 }
 .is-scrolled .site-header-bar { opacity: 1; }
-
-/* Hide on scroll down, return on scroll up (toggled by couture.js) */
-.site-header { transition: transform 0.5s var(--ease-out); }
-.header-hidden .site-header,
-.header-hidden .site-header-bar { transform: translateY(-100%); }
+/* The menu is dark; the bar would cover its top edge */
+.menu-open .site-header-bar { opacity: 0; }
+/* Tablet: logo only, so the full nav still fits */
+@media (max-width: 1023px) {
+    .site-brand { display: none; }
+}
+/* Phone: logo, account, bag and menu; the rest lives in the menu */
 @media (max-width: 768px) {
     .site-nav .nav-desktop { display: none; }
+    .site-logo { width: 40px; height: 40px; }
+    .site-nav { min-height: 40px; }
+    .site-header-bar { height: 68px; }
+}
+/* Very narrow phones: the menu has Log in / My orders, so drop it from the bar */
+@media (max-width: 359px) {
+    .site-nav .nav-account { display: none; }
 }
 
 /* ---------- Full-screen menu (sits outside the blended header) ---------- */
@@ -411,6 +441,25 @@
 .outro-grid a:hover { color: #ffffff; }
 .outro-label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.5; margin-bottom: 8px; }
 .outro-copy { margin-top: 10vh; font-size: 12px; opacity: 0.4; }
+.site-footer .social-links { margin-top: 6vh; }
+
+/* Social icons: only platforms filled in under Admin > Contact & social render */
+.social-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.social-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.social-links a:hover,
+.social-links a:focus-visible { background: currentColor; border-color: currentColor; }
+.social-links a:hover svg,
+.social-links a:focus-visible svg { color: var(--social-hover, var(--dark)); }
+.social-links svg { width: 18px; height: 18px; }
 
 @media (prefers-reduced-motion: reduce) {
     .site-menu,

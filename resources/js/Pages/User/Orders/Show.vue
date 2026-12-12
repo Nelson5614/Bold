@@ -48,12 +48,12 @@ const formatPrice = (price) => formatMoney(price);
                                               'bg-green-100 text-green-800': order.status === 'completed',
                                               'bg-red-100 text-red-800': order.status === 'cancelled'
                                           }">
-                                        {{ order.status.charAt(0).toUpperCase() + order.status.slice(1) }}
+                                        {{ order.status.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) }}
                                     </span>
                                 </div>
                                 <div class="text-right">
                                     <p class="text-sm text-gray-600">Payment Method</p>
-                                    <p class="font-medium text-gray-900">{{ order.payment_method }}</p>
+                                    <p class="font-medium text-gray-900">Card (iVeri)</p>
                                 </div>
                                 <div class="text-right">
                                     <p class="text-sm text-gray-600">Payment Status</p>
@@ -63,7 +63,7 @@ const formatPrice = (price) => formatMoney(price);
                                               'bg-green-100 text-green-800': order.payment_status === 'paid',
                                               'bg-red-100 text-red-800': order.payment_status === 'failed'
                                           }">
-                                        {{ order.payment_status.charAt(0).toUpperCase() + order.payment_status.slice(1) }}
+                                        {{ order.payment_status.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) }}
                                     </span>
                                 </div>
                             </div>
@@ -73,12 +73,12 @@ const formatPrice = (price) => formatMoney(price);
                         <div class="bg-white p-6 rounded-[28px] ring-1 ring-black/5">
                             <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Items</h2>
                             <div class="space-y-4">
-                                <div v-for="item in order.orderItems" :key="item.id" class="flex items-center space-x-4 py-4 border-b border-gray-200 last:border-b-0">
-                                    <img :src="`/product_images/${item.product.image}`" 
-                                         :alt="item.product.title"
+                                <div v-for="item in order.order_items" :key="item.id" class="flex items-center space-x-4 py-4 border-b border-gray-200 last:border-b-0">
+                                    <img :src="item.variant?.colour?.image ? `/${item.variant.colour.image}` : item.product?.product_images?.[0] ? `/${item.product.product_images[0].image}` : '/images/brand/logo.jpg'"
+                                         :alt="item.product?.title ?? ''"
                                          class="w-16 h-16 rounded-2xl object-cover">
                                     <div class="flex-1">
-                                        <h3 class="text-sm font-medium text-gray-900">{{ item.product.title }}</h3>
+                                        <h3 class="text-sm font-medium text-gray-900">{{ item.product?.title ?? 'Item no longer listed' }}</h3>
                                         <p v-if="item.variant_label" class="text-sm text-gray-600">{{ item.variant_label }}</p>
                                         <p class="text-sm text-gray-600">Quantity: {{ item.quantity }}</p>
                                     </div>
@@ -93,12 +93,10 @@ const formatPrice = (price) => formatMoney(price);
                         <!-- Order Address -->
                         <div class="bg-white p-6 rounded-[28px] ring-1 ring-black/5">
                             <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Address</h2>
-                            <div v-if="order.userAddress" class="text-gray-700">
-                                <p class="font-medium">{{ order.userAddress.first_name }} {{ order.userAddress.last_name }}</p>
-                                <p class="text-sm">{{ order.userAddress.address }}</p>
-                                <p class="text-sm">{{ order.userAddress.city }}, {{ order.userAddress.state }} {{ order.userAddress.zip }}</p>
-                                <p class="text-sm">{{ order.userAddress.country }}</p>
-                                <p class="text-sm mt-2">Phone: {{ order.userAddress.phone }}</p>
+                            <div v-if="order.user_address" class="text-gray-700">
+                                <p class="text-sm">{{ order.user_address.address }}</p>
+                                <p class="text-sm">{{ order.user_address.city }}, {{ order.user_address.state }} {{ order.user_address.zip }}</p>
+                                <p class="text-sm">{{ order.user_address.country }}</p>
                             </div>
                             <div v-else class="text-gray-500">
                                 No address available
@@ -114,7 +112,7 @@ const formatPrice = (price) => formatMoney(price);
                             <div class="space-y-3">
                                 <div class="flex justify-between text-sm">
                                     <span class="text-gray-600">Subtotal</span>
-                                    <span class="text-gray-900">{{ formatPrice(order.orderItems.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0)) }}</span>
+                                    <span class="text-gray-900">{{ formatPrice(order.order_items.reduce((sum, item) => sum + (parseFloat(item.unit_price) * item.quantity), 0)) }}</span>
                                 </div>
                                 <div class="flex justify-between text-sm">
                                     <span class="text-gray-600">Shipping</span>
@@ -127,7 +125,7 @@ const formatPrice = (price) => formatMoney(price);
                                 <div class="border-t border-gray-200 pt-3">
                                     <div class="flex justify-between">
                                         <span class="text-base font-medium text-gray-900">Total</span>
-                                        <span class="text-base font-bold text-gray-900">{{ formatPrice(parseFloat(order.total_amount)) }}</span>
+                                        <span class="text-base font-bold text-gray-900">{{ formatPrice(parseFloat(order.total)) }}</span>
                                     </div>
                                 </div>
                             </div>

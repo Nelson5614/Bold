@@ -15,8 +15,6 @@ const user = computed(() => page.props.auth.user);
 
 const form = useForm({
     user_address_id: '',
-    payment_method: 'mpesa',
-    phone_number: '',
 });
 
 const selectedAddress = ref(null);
@@ -49,40 +47,13 @@ const handleAddAddress = () => {
     window.location.href = route('addresses.create');
 };
 
+// The server creates the order and sends the customer on to iVeri's card page
 const submitOrder = () => {
-    console.log('Submit order called');
-    console.log('Form data:', form.data());
-    
     if (!form.user_address_id) {
-        alert('Please select an address');
+        form.setError('user_address_id', 'Please choose a delivery address.');
         return;
     }
-
-    if (!form.phone_number) {
-        alert('Please enter your M-Pesa phone number');
-        return;
-    }
-
-    console.log('Submitting form to:', route('checkout.process'));
-    
-    form.post(route('checkout.process'), {
-        onSuccess: (response) => {
-            console.log('Order processed successfully:', response);
-            // The redirect will be handled by the server
-        },
-        onError: (errors) => {
-            console.error('Order processing errors:', errors);
-            // Show specific error messages
-            let errorMessage = 'There was an error processing your order.\n\n';
-            for (const [key, value] of Object.entries(errors)) {
-                errorMessage += `${key}: ${value}\n`;
-            }
-            alert(errorMessage);
-        },
-        onFinish: () => {
-            console.log('Form submission finished');
-        }
-    });
+    form.post(route('checkout.process'));
 };
 </script>
 
@@ -133,7 +104,7 @@ const submitOrder = () => {
                                                     <p class="text-sm font-medium text-gray-900">{{ address.address }}</p>
                                                     <p class="text-sm text-gray-600">{{ address.city }}, {{ address.state }} {{ address.zip }}</p>
                                                     <p class="text-sm text-gray-600">{{ address.country }}</p>
-                                                    <p class="text-sm text-gray-600">Phone: {{ address.phone }}</p>
+                                                    <p v-if="address.phone" class="text-sm text-gray-600">Phone: {{ address.phone }}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -154,45 +125,23 @@ const submitOrder = () => {
                                 </div>
                             </div>
 
-                            <!-- Payment Method -->
+                            <!-- Payment -->
                             <div class="bg-white rounded-[28px] ring-1 ring-black/5">
                                 <div class="px-6 py-4 border-b border-gray-200">
-                                    <h2 class="text-lg font-semibold text-gray-900">Payment Method</h2>
+                                    <h2 class="text-lg font-semibold text-gray-900">Payment</h2>
                                 </div>
-                            
-                                <div class="p-6 space-y-4">
-                                    <div class="border rounded-2xl p-4 cursor-pointer border-brand-500 bg-brand-50">
-                                        <div class="flex items-center">
-                                            <input type="radio" value="mpesa" v-model="form.payment_method"
-                                                   class="h-4 w-4 text-ink focus:ring-ink border-gray-300" checked>
-                                            <div class="ml-3">
-                                                <p class="text-sm font-medium text-gray-900">M-Pesa</p>
-                                                <p class="text-sm text-gray-600">Pay with M-Pesa mobile money</p>
-                                            </div>
-                                        </div>
+                                <div class="p-6 flex items-start gap-4">
+                                    <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-ink text-paper">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <p class="font-medium text-gray-900">Card payment</p>
+                                        <p class="mt-1 text-sm text-gray-600">
+                                            Visa or Mastercard. You'll pay on iVeri's secure page; your card details never reach our site.
+                                        </p>
                                     </div>
-                                </div>
-                            
-                                <!-- M-Pesa Phone Number Field -->
-                                <div class="px-6 pb-6">
-                                    <label for="phone_number" class="block text-sm font-medium text-gray-700 mb-2">
-                                        M-Pesa Phone Number <span class="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="tel"
-                                        id="phone_number"
-                                        v-model="form.phone_number"
-                                        placeholder="Enter your M-Pesa phone number"
-                                        class="field"
-                                        :class="{ 'border-red-500': form.errors.phone_number }"
-                                        required
-                                    >
-                                    <p v-if="form.errors.phone_number" class="mt-1 text-sm text-red-600">
-                                        {{ form.errors.phone_number }}
-                                    </p>
-                                    <p class="mt-1 text-sm text-gray-500">
-                                        Enter your M-Pesa registered phone number (e.g., 58888888)
-                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -261,13 +210,14 @@ const submitOrder = () => {
                                         </div>
                                     </div>
 
+                                    <p v-if="form.errors.user_address_id" class="mb-3 text-sm text-red-600">{{ form.errors.user_address_id }}</p>
                                     <!-- Place Order Button -->
                                     <button
                                         @click="submitOrder"
                                         :disabled="form.processing"
                                         class="w-full disabled:bg-gray-400 text-white py-3 px-4 font-semibold transition-colors duration-200 bg-ink hover:bg-black rounded-full focus:ring-ink"
                                     >
-                                        {{ form.processing ? 'Processing...' : 'Place Order' }}
+                                        {{ form.processing ? 'Please wait…' : 'Continue to payment' }}
                                     </button>
 
                                     <!-- Back to Cart -->

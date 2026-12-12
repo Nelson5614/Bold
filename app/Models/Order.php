@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
@@ -16,6 +17,8 @@ class Order extends Model
         'created_by',
         'updated_by',
     ];
+
+    protected $appends = ['payment_status'];
 
     public function user()
     {
@@ -32,9 +35,47 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    // Latest payment attempt; a declined card can be retried, which adds another
     public function payment()
     {
-        return $this->hasOne(Payment::class);
+        return $this->hasOne(Payment::class)->latestOfMany();
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    // pending | awaiting_confirmation | paid | failed, for the order pages
+    public function getPaymentStatusAttribute(): string
+    {
+        return match ($this->payment?->status) {
+            'success' => 'paid',
+            'awaiting_confirmation' => 'awaiting_confirmation',
+            'failed', 'rejected' => 'failed',
+            default => 'pending',
+        };
+    }
+
+    // Marks the order paid and takes the stock off, once
+    public function markPaid(Payment $payment): void
+    {
+        DB::transaction(function () use ($payment) {
+            $order = static::lockForUpdate()->find($this->id);
+            if ($order->status === 'paid') {
+                return;
+            }
+
+            $payment->update(['status' => 'success', 'processed_at' => now()]);
+            $order->update(['status' => 'paid']);
+
+            foreach ($order->orderItems()->with('product', 'variant')->get() as $item) {
+                $item->product?->decrement('quantity', $item->quantity);
+                $item->variant?->decrement('quantity', $item->quantity);
+            }
+
+            $this->setRawAttributes($order->getAttributes());
+        });
     }
 
     public function items()

@@ -15,7 +15,7 @@ class OrderController extends Controller
     public function index()
     {
         $orders = Order::where('created_by', Auth::id())
-            ->with(['orderItems.product'])
+            ->with(['orderItems.product.product_images', 'orderItems.variant.colour'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
@@ -30,7 +30,7 @@ class OrderController extends Controller
     public function show($id)
     {
         $order = Order::where('created_by', Auth::id())
-            ->with(['orderItems.product', 'userAddress'])
+            ->with(['orderItems.product.product_images', 'orderItems.variant.colour', 'userAddress'])
             ->findOrFail($id);
 
         return inertia('User/Orders/Show', [

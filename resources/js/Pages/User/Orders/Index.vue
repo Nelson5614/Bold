@@ -49,13 +49,13 @@ defineProps({
                         <div class="px-6 py-4">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center space-x-4">
-                                    <div v-for="item in (order.orderItems || []).slice(0, 3)" :key="item.id" class="flex-shrink-0">
-                                        <img :src="`/product_images/${item.product.image}`" 
-                                             :alt="item.product.title"
+                                    <div v-for="item in (order.order_items || []).slice(0, 3)" :key="item.id" class="flex-shrink-0">
+                                        <img :src="item.variant?.colour?.image ? `/${item.variant.colour.image}` : item.product?.product_images?.[0] ? `/${item.product.product_images[0].image}` : '/images/brand/logo.jpg'"
+                                             :alt="item.product?.title ?? ''"
                                              class="w-12 h-12 rounded-2xl object-cover">
                                     </div>
-                                    <div v-if="(order.orderItems || []).length > 3" class="text-sm text-gray-500">
-                                        +{{ (order.orderItems || []).length - 3 }} more items
+                                    <div v-if="(order.order_items || []).length > 3" class="text-sm text-gray-500">
+                                        +{{ (order.order_items || []).length - 3 }} more items
                                     </div>
                                 </div>
                                 <Link :href="route('orders.show', order.id)" 
@@ -68,8 +68,8 @@ defineProps({
                         <!-- Order Footer -->
                         <div class="bg-gray-50 px-6 py-3 border-t border-gray-200">
                             <div class="flex items-center justify-between text-sm text-gray-600">
-                                <span>Payment Method: {{ order.payment_method }}</span>
-                                <span>Payment Status: {{ order.payment_status }}</span>
+                                <span>Payment: Card (iVeri)</span>
+                                <span>Payment status: {{ order.payment_status.replace(/_/g, ' ') }}</span>
                             </div>
                         </div>
                     </div>

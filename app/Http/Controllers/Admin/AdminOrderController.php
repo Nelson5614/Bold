@@ -72,7 +72,7 @@ class AdminOrderController extends Controller
      */
     public function show(Order $order)
     {
-        $order->load(['createdBy', 'userAddress.user', 'items.product']);
+        $order->load(['createdBy', 'userAddress.user', 'items.product', 'payment']);
         
         return Inertia::render('Admin/Orders/Show', [
             'order' => $order
@@ -84,7 +84,7 @@ class AdminOrderController extends Controller
      */
     public function edit(Order $order)
     {
-        $order->load(['createdBy', 'userAddress.user', 'items.product']);
+        $order->load(['createdBy', 'userAddress.user', 'items.product', 'payment']);
         
         return Inertia::render('Admin/Orders/Edit', [
             'order' => $order
@@ -140,5 +140,27 @@ class AdminOrderController extends Controller
 
         return redirect()->route('admin.orders.index')
             ->with('success', 'Order status updated successfully.');
+    }
+
+    // Card payments are confirmed by hand after checking the transaction in iVeri BackOffice
+    public function confirmPayment(Order $order)
+    {
+        $payment = $order->payment;
+        abort_unless($payment && $payment->status === 'awaiting_confirmation', 422, 'This order has no card payment waiting to be confirmed.');
+
+        $order->markPaid($payment);
+
+        return back()->with('success', 'Payment confirmed. The order is paid and stock has been updated.');
+    }
+
+    public function rejectPayment(Order $order)
+    {
+        $payment = $order->payment;
+        abort_unless($payment && $payment->status === 'awaiting_confirmation', 422, 'This order has no card payment waiting to be confirmed.');
+
+        $payment->update(['status' => 'rejected', 'error_message' => trim(($payment->error_message ?? '') . ' Rejected by admin: not found in iVeri BackOffice.')]);
+        $order->update(['status' => 'cancelled']);
+
+        return back()->with('success', 'Payment rejected and the order cancelled.');
     }
 }

@@ -33,6 +33,12 @@ const formatDate = (date) => {
                         </div>
                         <h1 class="font-display font-extrabold uppercase tracking-tighter leading-[0.95] text-[clamp(2.2rem,5vw,4rem)] mb-4">Order Confirmed!</h1>
                         <p class="text-lg sm:text-xl opacity-90">Thank you for your purchase</p>
+                        <p v-if="order.status === 'awaiting_confirmation'" class="mt-4 text-sm opacity-75 max-w-xl mx-auto">
+                            Your card payment went through. We're confirming it with the bank and will be in touch when your order is on its way.
+                        </p>
+                        <p v-else-if="order.status === 'paid'" class="mt-4 text-sm opacity-75 max-w-xl mx-auto">
+                            Your card payment has been confirmed. We'll be in touch when your order is on its way.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -50,7 +56,7 @@ const formatDate = (date) => {
                                 </div>
                                 <div class="text-right">
                                     <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                                        {{ order.status.toUpperCase() }}
+                                        {{ order.status.replace(/_/g, ' ').toUpperCase() }}
                                     </span>
                                 </div>
                             </div>
@@ -62,10 +68,9 @@ const formatDate = (date) => {
                                 <div>
                                     <h3 class="text-sm font-medium text-gray-900 mb-3">Order Address</h3>
                                     <div class="bg-gray-50 rounded-2xl p-4">
-                                        <p class="text-sm text-gray-900">{{ order.userAddress.address }}</p>
-                                        <p class="text-sm text-gray-600">{{ order.userAddress.city }}, {{ order.userAddress.state }} {{ order.userAddress.zip }}</p>
-                                        <p class="text-sm text-gray-600">{{ order.userAddress.country }}</p>
-                                        <p class="text-sm text-gray-600">Phone: {{ order.userAddress.phone }}</p>
+                                        <p class="text-sm text-gray-900">{{ order.user_address?.address }}</p>
+                                        <p class="text-sm text-gray-600">{{ order.user_address?.city }}, {{ order.user_address?.state }} {{ order.user_address?.zip }}</p>
+                                        <p class="text-sm text-gray-600">{{ order.user_address?.country }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -75,11 +80,11 @@ const formatDate = (date) => {
                                 <h3 class="text-sm font-medium text-gray-900 mb-4">Order Items</h3>
                                 <div class="border rounded-2xl overflow-hidden">
                                     <div class="divide-y divide-gray-200">
-                                        <div v-for="item in order.orderItems" :key="item.id" class="p-4 flex items-center space-x-4">
+                                        <div v-for="item in order.order_items" :key="item.id" class="p-4 flex items-center space-x-4">
                                             <div class="flex-shrink-0 w-16 h-16 bg-gray-100 rounded-2xl overflow-hidden">
                                                 <img
-                                                    v-if="item.product.product_images && item.product.product_images.length > 0"
-                                                    :src="`/${item.product.product_images[0].image}`"
+                                                    v-if="item.variant?.colour?.image || item.product?.product_images?.length"
+                                                    :src="`/${item.variant?.colour?.image ?? item.product.product_images[0].image}`"
                                                     :alt="item.product.title"
                                                     class="w-full h-full object-cover"
                                                 />
@@ -91,7 +96,7 @@ const formatDate = (date) => {
                                                 />
                                             </div>
                                             <div class="flex-1">
-                                                <p class="text-sm font-medium text-gray-900">{{ item.product.title }}</p>
+                                                <p class="text-sm font-medium text-gray-900">{{ item.product?.title ?? 'Item no longer listed' }}</p>
                                                 <p v-if="item.variant_label" class="text-sm text-gray-600">{{ item.variant_label }}</p>
                                                 <p class="text-sm text-gray-600">Quantity: {{ item.quantity }}</p>
                                             </div>
@@ -109,7 +114,7 @@ const formatDate = (date) => {
                                 <div class="bg-gray-50 rounded-2xl p-6 space-y-3">
                                     <div class="flex justify-between text-gray-600">
                                         <span>Subtotal</span>
-                                        <span>{{ formatPrice(order.total_amount) }}</span>
+                                        <span>{{ formatPrice(order.total) }}</span>
                                     </div>
                                     <div class="flex justify-between text-gray-600">
                                         <span>Shipping</span>
@@ -122,7 +127,7 @@ const formatDate = (date) => {
                                     <div class="border-t pt-3">
                                         <div class="flex justify-between text-lg font-semibold text-gray-900">
                                             <span>Total</span>
-                                            <span class="text-green-600">{{ formatPrice(order.total_amount) }}</span>
+                                            <span class="text-green-600">{{ formatPrice(order.total) }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -135,11 +140,11 @@ const formatDate = (date) => {
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
                                             <p class="text-sm text-gray-600">Payment Method</p>
-                                            <p class="text-sm font-medium text-gray-900">{{ order.payment_method === 'cod' ? 'Cash on Delivery' : 'Credit/Debit Card' }}</p>
+                                            <p class="text-sm font-medium text-gray-900">Card (iVeri)</p>
                                         </div>
                                         <div>
                                             <p class="text-sm text-gray-600">Payment Status</p>
-                                            <p class="text-sm font-medium text-gray-900">{{ order.payment_status.toUpperCase() }}</p>
+                                            <p class="text-sm font-medium text-gray-900">{{ order.payment_status.replace(/_/g, ' ').toUpperCase() }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -154,7 +159,7 @@ const formatDate = (date) => {
                                     Continue Shopping
                                 </Link>
                                 <Link
-                                    :href="route('profile.orders')"
+                                    :href="route('orders.index')"
                                     class="flex-1 border border-gray-300 text-gray-700 hover:bg-gray-50 py-3 px-4 rounded-full font-medium transition-colors duration-200 text-center"
                                 >
                                     View Order History

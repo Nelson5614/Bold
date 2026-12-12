@@ -153,22 +153,15 @@ export function initMenu() {
     });
 }
 
-/* Header hides while scrolling down, returns when scrolling up; marks the page as scrolled */
+/* The header stays put; once the page scrolls, it gets a frosted bar behind it */
 export function initHeaderScroll() {
     const html = document.documentElement;
     if (html.dataset.headerScrollReady) return;
     html.dataset.headerScrollReady = 'true';
 
-    let lastY = window.scrollY;
-    window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        html.classList.toggle('is-scrolled', y > 40);
-        const scrollingDown = y > lastY + 4;
-        const scrollingUp = y < lastY - 4;
-        if (scrollingDown && y > 160 && !html.classList.contains('menu-open')) html.classList.add('header-hidden');
-        if (scrollingUp || y < 160) html.classList.remove('header-hidden');
-        if (scrollingDown || scrollingUp) lastY = y;
-    }, { passive: true });
+    const update = () => html.classList.toggle('is-scrolled', window.scrollY > 40);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
 }
 
 /* Everything a storefront page needs, in one call */

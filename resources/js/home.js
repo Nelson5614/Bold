@@ -351,7 +351,12 @@ function playIntro() {
     gsap.timeline()
         .from(garment, { yPercent: 30, opacity: 0, scale: 0.9, duration: 1.6, ease: 'expo.out' }, 0)
         .from(words, { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.08 }, 0.1)
-        .from(['.hero-meta > *', '.swatch', '.site-header'], { y: 24, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.04 }, 0.4)
+        // fromTo, not from: the swatches have a CSS transition on transform, so by the time a staggered from()
+        // reads their resting position they've already slid to y:24 and would stay there.
+        // clearProps hands transform back to CSS afterwards (the active swatch's scale).
+        .fromTo(['.hero-meta > *', '.swatch', '.site-logo-link', '.site-header'],
+            { y: 24, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.04, clearProps: 'transform' }, 0.4)
         .from(echoes, { opacity: 0, duration: 1.2 }, 0.8);
 }
 
